@@ -188,7 +188,7 @@ header h1{margin:0;font-size:30px;line-height:1.2}
 
 <style>
 h2{font-size:30px;margin:6px 0 12px;line-height:1.2}
-.evo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px;padding:8px}
+.evo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px;padding:8px}
 .evo div{text-align:center;font-size:12px;color:var(--mute);line-height:1.3}.evo svg{width:100%;height:auto}
 .search{width:100%;font:15px Galmuri14,monospace;padding:10px 12px;border:2px solid var(--line);background:#0b0d22;color:var(--ink);border-radius:0;margin-bottom:10px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chips button{border:2px solid var(--line);font-size:15px;padding:0 12px;min-height:36px}.chips button.on{background:var(--neon);color:var(--dk);border-color:var(--dk)}
@@ -250,11 +250,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dstr(new Date());
-const fresh=()=>({v:3,course:1,lmode:'flip',kake:0,items:{},eq:{},td:null,savedAt:0,cards:{},xp:0,daily:10,day:today(),newToday:0,streak:0,last:'',name:'별이',best:1,snd:true});
+const fresh=()=>({v:3,course:1,pet:{sp:0,xp:0},pdex:[],lmode:'flip',kake:0,items:{},eq:{},td:null,savedAt:0,cards:{},xp:0,daily:10,day:today(),newToday:0,streak:0,last:'',name:'별이',best:1,snd:true});
 let S=fresh(),ver=3;
 try{const s=JSON.parse(localStorage.getItem(K));if(s){ver=s.v;S=Object.assign(fresh(),s)}}catch(e){}
-const save=()=>{S.savedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{queuePush()}catch(e){}};
+const save=()=>{S.savedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{queuePush()}catch(e){}try{if(window.DopaApp){clearTimeout(save.t);save.t=setTimeout(widgetSync,800)}}catch(e){}};
 if(ver!==3){const c={};for(const[i,v]of Object.entries(S.cards||{})){const n=MIG[i];if(n&&(!c[n]||c[n].ivl<v.ivl))c[n]=v}S.cards=c;S.v=3;S.course=S.course||1;save()}
+if(!S.pet||typeof S.pet.xp!=='number')S.pet={sp:0,xp:S.xp||0};if(!S.pdex)S.pdex=[];
 if(S.day!==today()){S.day=today();S.newToday=0;save()}
 const status=id=>{const c=S.cards[id];return !c?0:c.ivl>=7?2:1};
 
@@ -286,17 +287,30 @@ const PAL=[
 {o:'#1b1437',k:'#1b1437',w:'#fff',l:'#e4fbff',b:'#8fe4ff',s:'#3e9fd0',y:'#ffcf5c',p:'#ff6f9f',c:'#c9a8ff'},
 {o:'#1b1437',k:'#1b1437',w:'#fff',l:'#ffffff',b:'#fff2cf',s:'#f0a64a',y:'#ffcf5c',p:'#ff6f9f',c:'#ff9ec4'}];
 const stageOf=x=>STAGES.reduce((a,s,i)=>x>=s.x?i:a,0);
-function petSVG(st,sil,eq){if(eq===undefined)eq=S.eq;const dress=st>=1&&!sil&&eq;
+const PX=()=>S.pet?S.pet.xp:0;const GRAD=2000;
+const lvOf=x=>Math.floor(Math.sqrt(x/8))+1;
+const CHIBI_NA=CHIBI.map((r,i)=>i>=1&&i<=4?'................':r);
+const SPECIES=[
+{n:'ほし',nm:'별이',pal:null,f:null},
+{n:'ねこ',nm:'냥이',pal:{b:'#c9b8ff',l:'#efe8ff',s:'#8f7ad9',y:'#ffcf5c',c:'#ff9ec4'},f:[[6,5],["........",".o....o.",".bo..ob."]]},
+{n:'うさぎ',nm:'토순이',pal:{b:'#ffe0ec',l:'#ffffff',s:'#e89ab8',y:'#ffcf5c',c:'#c9a8ff'},f:[[7,2],["oo..oo","bp..pb","bp..pb","bp..pb","bp..pb","bb..bb"]]},
+{n:'りゅう',nm:'용이',pal:{b:'#6ff2c2',l:'#c8ffe9',s:'#34b88a',y:'#ffcf5c',c:'#7fd8ff'},f:[[6,5],["w......w","ww....ww",".w....w."]],t:[[15,15,'b'],[16,14,'b'],[17,13,'y']]},
+{n:'はっぱ',nm:'새싹이',pal:{b:'#a8e06a',l:'#e4ffc0',s:'#6aa83a',y:'#ffcf5c',c:'#ffcf5c'},f:[[8,3],[".CC.","CCCC",".CC.","..o."]]},
+{n:'さかな',nm:'뽀글이',pal:{b:'#7fd8ff',l:'#dff6ff',s:'#3a9cc9',y:'#ffcf5c',c:'#ff9ec4'},f:[[8,4],["..c.",".cc.","ccc."]],t:[[15,14,'c'],[16,13,'c'],[16,15,'c']]},
+{n:'くも',nm:'구름이',pal:{b:'#e8ecff',l:'#ffffff',s:'#a9b0d9',y:'#7fd8ff',c:'#7fd8ff'},f:[[8,4],["..y.",".yyy","..y."]]},
+{n:'ほのお',nm:'불꽃이',pal:{b:'#ff8a5c',l:'#ffd2b8',s:'#d0502c',y:'#ffcf5c',c:'#ffcf5c'},f:[[7,3],["..y...",".yyy..",".y2yy.","y2222y"]]}];
+function petSVG(st,sil,eq,sp){if(eq===undefined)eq=S.eq;if(sp===undefined)sp=S.pet?S.pet.sp:0;const SP=SPECIES[sp]||SPECIES[0];const dress=st>=1&&!sil&&eq;
   const g=Array.from({length:20},()=>Array(20).fill('.'));
   const put=(m,ox,oy)=>m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')g[y+oy][x+ox]=c}));
   const set=(x,y,c)=>{g[y][x]=c;g[y][19-x]=c};
   if(dress)wear(g,eq,'back');
-  put(st?CHIBI:EGG,2,3);
+  put(st?(sp?CHIBI_NA:CHIBI):EGG,2,3);
+  if(st&&SP.f)put(SP.f[1],SP.f[0][0],SP.f[0][1]);if(st&&SP.t)SP.t.forEach(([x,y,c])=>g[y][x]=c);
   if(st>=3)[[1,8],[2,8],[0,9],[1,9],[2,9],[3,9],[1,10],[2,10],[3,10],[2,11]].forEach(([x,y])=>set(x,y,'c'));
   if(st>=2){set(4,12,'b');set(3,11,'b');set(3,12,'o');set(2,11,'o')}
-  if(st>=4){[[8,4],[10,4],[7,5],[11,5],[9,3]].forEach(([x,y])=>g[y][x]='y');set(1,2,'w');set(0,16,'w')}
+  if(st>=4){if(!sp)[[8,4],[10,4],[7,5],[11,5],[9,3]].forEach(([x,y])=>g[y][x]='y');set(1,2,'w');set(0,16,'w');set(2,4,'y')}
   if(dress)wear(g,eq,'front');
-  return spr(g.map(r=>r.join('')),sil?new Proxy({},{get:()=>'#2c3066'}):Object.assign({},ICOL,PAL[st]));
+  return spr(g.map(r=>r.join('')),sil?new Proxy({},{get:()=>'#2c3066'}):Object.assign({},ICOL,PAL[st],SP.pal?(st?SP.pal:{b:SP.pal.b,l:SP.pal.l,s:SP.pal.s}):{}));
 }
 const FOE=["................",".....oooooo.....","....obbbbbbo....","...obllbbbbbo...","..oblbbbbbbbbo..","..obbkkbbkkbbo..","..obbkwbbkwbbo..","..obbbbbbbbbbo..","..obbbkkkkbbbo..","..obbbbbbbbbbo..","..obbbbbbbbbbo..","..obbbbbbbbbbo..","..obo.obbo.obo..","..oo...oo...oo..","................","................"];
 const FOES=[{n:'まかんオバケ',b:'#9aa3ff',l:'#d6daff'},{n:'うろ覚えスライム',b:'#6ff2c2',l:'#c8ffe9'},{n:'ド忘れゴースト',b:'#c9a8ff',l:'#efe3ff'},{n:'ブラックホール',b:'#ff6f9f',l:'#ffc2d6'}];
@@ -344,7 +358,7 @@ try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 const webSpeak=t=>{try{if(!voice)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.voice=voice;u.rate=.9;speechSynthesis.speak(u);return true}catch(e){return false}};
 let TTS=null,ttsOff=false;
 (async()=>{try{TTS=await claude.use('tts')}catch(e){TTS=null}})();
-const speak=t=>{if(!t)return;if(TTS&&!ttsOff){TTS.speak(t,{language:'ko',rate:.9}).catch(e=>{if(e&&e.code==='not_granted')ttsOff=true;if(!e||e.code!=='busy')webSpeak(t)})}else webSpeak(t)};
+const speak=t=>{if(!t)return;if(window.DopaApp){try{DopaApp.speak(t);return}catch(e){}}if(TTS&&!ttsOff){TTS.speak(t,{language:'ko',rate:.9}).catch(e=>{if(e&&e.code==='not_granted')ttsOff=true;if(!e||e.code!=='busy')webSpeak(t)})}else webSpeak(t)};
 let AC=null;
 function snd(notes,len=.09,vol=.07,type='square'){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*len;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(0,t+len*.9);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)})}catch(e){}}
 const SFX={tap:()=>snd([880],.04,.04),good:()=>snd([659,988]),great:()=>snd([523,659,784,1047]),bad:()=>snd([196,147],.12,.06,'triangle'),hit:()=>snd([220,110],.05,.08),lvl:()=>snd([523,659,784,1047,784,1047,1319],.1)};
@@ -360,16 +374,16 @@ function jump(sel){const e=$(sel);if(!e)return;e.classList.remove('jump');void e
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 
 function addXP(n){
-  const b=stageOf(S.xp);S.xp+=n;const a=stageOf(S.xp);
+  const b=stageOf(PX());S.xp+=n;S.pet.xp+=n;const a=stageOf(PX());
   if(a>b){S.best=Math.max(S.best||1,a+1);setTimeout(()=>{SFX.lvl();buzz([40,30,40,30,90]);burst(innerWidth/2,innerHeight/3,90,1.5)},250);toast(a===1?'たまごがかえった！':S.name+' が「'+STAGES[a].n+'」に進化！')}
   const t=today();if(S.last!==t){S.streak=S.last===dstr(new Date(Date.now()-DAY))?S.streak+1:1;S.last=t}
   save();
 }
 const streakNow=()=>S.last===today()||S.last===dstr(new Date(Date.now()-DAY))?S.streak:0;
 function header(){
-  const st=stageOf(S.xp);
+  const st=stageOf(PX());
   $('#ttl').textContent=(st?S.name:'たまご')+' · 連続'+streakNow()+'日';
-  $('#lvchip').innerHTML=ic('star','#ffcf5c').replace('<svg','<svg style="width:14px;height:14px"')+' '+S.xp+' XP';
+  $('#lvchip').innerHTML=ic('star','#ffcf5c').replace('<svg','<svg style="width:14px;height:14px"')+' Lv'+lvOf(S.xp);
 }
 
 /* ホーム */
@@ -377,18 +391,19 @@ const LINES={0:['…ことこと','あったかい。もうすぐかも？','（
 const dueList=()=>[...W,...GR].filter(w=>{const c=S.cards[w.id];return c&&c.due<=Date.now()});
 function segHTML(p){return Array.from({length:10},(_,i)=>`<i class="${p*10>i+.001?'f':''}"></i>`).join('')}
 function home(){
-  header();$('#miss').innerHTML=missionHTML();{const LC=Object.keys(S.cards).length,MS=[[30,'タワー点灯'],[100,'ネオン'],[300,'タワーが七色に'],[600,'流れ星'],[1000,'高層ビル'],[2000,'花火']],nx=MS.find(m=>LC<m[0]);$('#cap').textContent=nx?`覚えた ${LC}語・あと${nx[0]-LC}語で${nx[1]}`:`覚えた ${LC}語・ソウル満開`}const st=stageOf(S.xp),nx=STAGES[st+1];
+  header();$('#miss').innerHTML=missionHTML();{const LC=Object.keys(S.cards).length,MS=[[30,'タワー点灯'],[100,'ネオン'],[300,'タワーが七色に'],[600,'流れ星'],[1000,'高層ビル'],[2000,'花火']],nx=MS.find(m=>LC<m[0]);$('#cap').textContent=nx?`覚えた ${LC}語・あと${nx[0]-LC}語で${nx[1]}`:`覚えた ${LC}語・ソウル満開`}const st=stageOf(PX()),nx=STAGES[st+1];
   const pb=$('#pet');pb.innerHTML=`<div class="bubble" id="say"></div>`+petSVG(st);
   const ls=LINES[st];$('#say').textContent=ls[Math.random()*ls.length|0];
   $('#xpL').textContent=STAGES[st].n;
-  $('#seg').innerHTML=segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1);
-  $('#xpR').textContent=nx?'あと'+(nx.x-S.xp):'MAX';
+  $('#seg').innerHTML=segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1);
+  $('#xpR').textContent=nx?'あと'+(nx.x-PX()):PX()>=GRAD?'旅立てる！':'旅立ちまで'+(GRAD-PX());
+  {const gb=$('#gradBtn');if(gb)gb.remove();if(!nx&&PX()>=GRAD)$('#goTxt').closest('.b1').insertAdjacentHTML('beforebegin','<button class="b1" id="gradBtn" style="background:var(--neon);margin-bottom:10px">'+esc(S.name)+'を旅に出す → 新しいたまご</button>')}
   const d=dueList().length,n=Math.max(0,S.daily-S.newToday);
   $('#sDue').textContent=d;$('#sNew').textContent=n;const cw=(S.course===4?GR:W).filter(w=>w.lv===S.course);$('#sKnown').textContent=cw.filter(w=>status(w.id)===2).length;
   $('#course').innerHTML=[1,2,3,4].map(l=>{const tot=LVC[l],done=(l===4?GR:W).filter(w=>w.lv===l&&S.cards[w.id]).length;return `<button data-course="${l}" class="${S.course===l?'on':''}">${LVN[l]}<small>${LOADED[l]?done+'/'+tot:'…'}</small></button>`}).join('');
   $('#goTxt').textContent=d+n?'今日の単語 '+(d+n):'おかわり学習';
 }
-$('#pet').addEventListener('click',()=>{jump('#pet');SFX.good();buzz(15);const[x,y]=ctr($('#pet'));burst(x,y,20);const ls=LINES[stageOf(S.xp)];$('#say').textContent=ls[Math.random()*ls.length|0]});
+$('#pet').addEventListener('click',()=>{jump('#pet');SFX.good();buzz(15);const[x,y]=ctr($('#pet'));burst(x,y,20);const ls=LINES[stageOf(PX())];$('#say').textContent=ls[Math.random()*ls.length|0]});
 
 /* 学習 */
 let Q=[],qi=0,shown=false,run=0,busy=false;
@@ -403,11 +418,11 @@ const fmt=d=>d<1?'10分':d<30?d+'日':Math.round(d/30)+'か月';
 function next(id,r){const c=S.cards[id]||{ivl:0,ease:2.5};if(!r)return 0;const b=Math.max(c.ivl,1);return r===1?Math.max(1,Math.round(b*1.2)):r===2?Math.round(c.ivl?b*c.ease:1):Math.round(Math.max(4,b*c.ease*1.4))}
 function learn(anim){
   const v=$('#v-learn');{const g=$('#gloss');if(g)g.classList.remove('on')}header();
-  if(qi>=Q.length){v.innerHTML=`<div class="pn done"><div class="sp">${petSVG(stageOf(S.xp))}</div><h2>${Q.length?'今日はここまで！ 수고했어':'今は何もないよ'}</h2><p class="mute">${Q.length?'忘れたころにまた復習が出てくるよ。':'新しい単語は明日また増えるよ。'}</p><button class="b1" data-go="battle">バトルで腕だめし →</button><div class="gap"></div><button class="b2" data-go="home">ホームへ</button></div>`;if(Q.length){SFX.lvl();burst(innerWidth/2,innerHeight/3,100,1.6)}return}
-  const{w,isNew}=Q[qi],st=stageOf(S.xp),nx=STAGES[st+1];
+  if(qi>=Q.length){v.innerHTML=`<div class="pn done"><div class="sp">${petSVG(stageOf(PX()))}</div><h2>${Q.length?'今日はここまで！ 수고했어':'今は何もないよ'}</h2><p class="mute">${Q.length?'忘れたころにまた復習が出てくるよ。':'新しい単語は明日また増えるよ。'}</p><button class="b1" data-go="battle">バトルで腕だめし →</button><div class="gap"></div><button class="b2" data-go="home">ホームへ</button></div>`;if(Q.length){SFX.lvl();burst(innerWidth/2,innerHeight/3,100,1.6)}return}
+  const{w,isNew}=Q[qi],st=stageOf(PX()),nx=STAGES[st+1];
   if(w.g){gCard(v,w,isNew,anim,st,nx);return lmBar(v)}
   if(S.lmode==='type'){typeCard(v,w,isNew,anim,st,nx);return lmBar(v)}
-  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
+  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag${isNew?'':' rv'}">${isNew?'NEW':'復習'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko${w.k.length>6?' s':w.k.length>4?' m':''}">${esc(w.k)}</div><button class="spk" data-say="${esc(w.k)}" aria-label="読み上げ">${ic('spk','#eceaff').replace('<svg','<svg style="width:22px;height:22px"')}</button>
    ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.pr?`<span>発音 <b class="ko">[${esc(w.pr)}]</b></span>`:''}${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>${w.e?`<div class="ex">${exHTML(w.e,w.lv,w.id)}</div>`:''}`:`<p class="mute">意味を思い出してからめくってね</p>`}
@@ -421,7 +436,7 @@ function rateBtns(w,isNew){return isNew?`<div class="rate"><button class="r0" da
 function gCard(v,w,isNew,anim,st,nx){
   if(w.off)return oCard(v,w,isNew,anim,st,nx);
   const ex=gExamples(w);
-  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
+  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW 文法':'文法'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko s">${esc(w.k)}</div>
    ${shown?`<div class="mean">${esc(w.j)}</div><div class="rule">${esc(w.rule)}</div><div class="gx">${ex.map(e=>`<button data-say="${esc(e.a)}"><span class="ko">${esc(e.v.k)}</span><span class="mute">${esc(e.v.j)}</span><b class="ko">→ ${esc(e.a)}</b></button>`).join('')}</div>`:`<p class="mute">${w.ty?'どう変わるか思い出してからめくってね':'意味とつけ方を思い出してからめくってね'}</p>`}
@@ -429,7 +444,7 @@ function gCard(v,w,isNew,anim,st,nx){
   ${!shown?`<button class="b1" id="show">めくる</button>`:rateBtns(w,isNew)}`;
 }
 function oCard(v,w,isNew,anim,st,nx){
-  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
+  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW ':''}${esc(w.kind)}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko s">${esc(w.k)}</div>
    ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${w.rule?`<div class="rule">${esc(w.rule)}</div>`:''}${w.ex.map((e,n)=>e?`<div class="ex">${exHTML(e,'g',w.id+'_'+n)}</div>`:'').join('')}`:`<p class="mute">意味を思い出してからめくってね</p>`}
@@ -573,7 +588,7 @@ let T=null;
 function typeCard(v,w,isNew,anim,st,nx){
   const ans=[...hang(w.k)];
   if(!T||T.id!==w.id)T={id:w.id,ans,hints:0,rev:new Set(),cho:false,t0:Date.now(),done:false,best:0,ghost:isNew};
-  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
+  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card tcard${anim?' in':''}" id="card"><span class="tag${isNew?'':' rv'}">${isNew?'NEW なぞり打ち':'打って思い出す'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>
    <div class="slots" id="slots"></div>
@@ -659,7 +674,7 @@ function giveItem(boost,why){
 }
 function maybeDrop(p){if(Math.random()<p)setTimeout(()=>giveItem(false,'ドロップ！'),450)}
 function showDrop(it,dup,why){
-  const R=RAR[it.r],st=Math.max(1,stageOf(S.xp));
+  const R=RAR[it.r],st=Math.max(1,stageOf(PX()));
   const d=document.createElement('div');d.className='modal';
   d.innerHTML=`<div class="pn mbox r-${it.r}"><p class="why">${esc(why)}</p><div class="rar" style="color:${R.c}">★ ${R.n} ★</div><div class="prev">${petSVG(st,false,Object.assign({},S.eq,{[it.s]:it.id}))}</div><h2>${esc(it.n)}</h2><p class="mute">${dup?`もう持ってた → 星のかけら +${R.k}`:'新しいアイテム！'}</p><div class="sg"><button class="b1" data-wear="${it.id}">${dup?'着る':'さっそく着る'}</button><button class="b2" data-close>あとで</button></div></div>`;
   document.body.append(d);
@@ -673,12 +688,33 @@ function gacha(){
   const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="pn mbox"><div class="egg">${petSVG(0)}</div><p>ガチャ中…</p></div>`;document.body.append(d);
   setTimeout(()=>{d.remove();giveItem(false,'ガチャ！')},900);
 }
+function graduate(){
+  if(PX()<GRAD)return;
+  S.pdex.push({sp:S.pet.sp,name:S.name,eq:Object.assign({},S.eq),day:today()});
+  const raised=new Set(S.pdex.map(p=>p.sp));let pool=SPECIES.map((_,i)=>i).filter(i=>!raised.has(i));if(!pool.length)pool=SPECIES.map((_,i)=>i);
+  const sp=pool[Math.random()*pool.length|0];S.pet={sp,xp:0};S.name=SPECIES[sp].nm;S.kake+=50;save();
+  const d=document.createElement('div');d.className='modal';
+  d.innerHTML=`<div class="pn mbox r-SSR"><p class="why">${esc(S.pdex.at(-1).name)} は星の海へ旅立った…</p><div class="prev">${petSVG(0,false,{},sp)}</div><h2>新しいたまご！</h2><p class="mute">何が生まれるかな？ かけら+50</p><div class="sg"><button class="b1" data-close>そだてる</button></div></div>`;
+  document.body.append(d);SFX.lvl();buzz([60,40,60,40,200]);burst(innerWidth/2,innerHeight/3,160,1.8);setTimeout(()=>{giveItem(true,'旅立ちのおくりもの')},1200);go('home');
+}
+/* Androidアプリ版：ウィジェット連携 */
+let petKey='';
+function widgetSync(){
+  if(!window.DopaApp)return;
+  try{const ms=missions();
+    DopaApp.saveWidget(JSON.stringify({name:S.name,streak:S.streak||0,last:S.last||'',dues:Object.values(S.cards).map(c=>Math.round(c.due/60000)),new:Math.max(0,S.daily-S.newToday),day:S.day,miss:'ミッション '+ms.filter(m=>m.v>=m.n).length+'/3',lv:lvOf(S.xp)}));
+    const st=stageOf(PX()),k=[S.pet.sp,st,JSON.stringify(S.eq)].join('|');
+    if(k!==petKey){petKey=k;const img=new Image(),c=document.createElement('canvas');c.width=c.height=160;
+      img.onload=()=>{const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,0,0,160,160);try{DopaApp.savePet(c.toDataURL('image/png').split(',')[1])}catch(e){}};
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(petSVG(st).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" '))}
+  }catch(e){}
+}
 /* クローゼット */
 function closet(){
-  header();const st=Math.max(1,stageOf(S.xp)),own=ITEMS.filter(i=>S.items[i.id]).length;
+  header();const st=Math.max(1,stageOf(PX())),own=ITEMS.filter(i=>S.items[i.id]).length;
   $('#v-closet').innerHTML=`<h2>クローゼット</h2>
   <div class="pn cl-top"><div class="cl-pet">${petSVG(st)}</div><div><p>${own}/${ITEMS.length} 集めた</p><p class="kk">${ic('star','#ffcf5c').replace('<svg','<svg style="width:14px;height:14px"')} 星のかけら ${S.kake}</p><button class="b1" id="gacha">ガチャ（30かけら）</button></div></div>
-  ${stageOf(S.xp)?'':'<p class="mute">たまごの間は着られないよ。かえったら着てね。</p>'}
+  ${stageOf(PX())?'':'<p class="mute">たまごの間は着られないよ。かえったら着てね。</p>'}
   <div class="cl-grid">${ITEMS.map(i=>{const h=S.items[i.id],on=S.eq[i.s]===i.id;return `<button class="cl-it ${h?'':'lock'} ${on?'on':''}" ${h?`data-wear="${i.id}"`:''}><span class="rr" style="color:${RAR[i.r].c}">${i.r}</span>${h?itemSVG(i):'<span class="q">?</span>'}<span>${h?esc(i.n):'？？？'}</span></button>`}).join('')}</div>
   <p class="mute">アイテムは正解したときにたまに落ちるよ。宝箱とガチャでも手に入る。</p>`;
 }
@@ -742,7 +778,7 @@ function pvpView(){
   if(typeof Peer==='undefined'){v.innerHTML='<h2>通信対戦</h2><p class="mute">この環境では通信対戦が使えないよ。アプリ版（ホーム画面に追加したほう）で遊んでね。</p>';return}
   if(PV&&PV.stage!=='menu')return pvDraw();
   v.innerHTML=`<h2>通信対戦</h2><div class="pn pv-menu">
-   <div class="pv-pets">${petSVG(Math.max(1,stageOf(S.xp)))}<b>VS</b><span class="q">?</span></div>
+   <div class="pv-pets">${petSVG(Math.max(1,stageOf(PX())))}<b>VS</b><span class="q">?</span></div>
    <button class="b1" id="pvHost">部屋をつくる</button>
    <p class="mute">相手が部屋をつくったら、番号を入れて入ってね</p>
    <div class="typ"><input id="pvCode" inputmode="numeric" maxlength="4" placeholder="4けたの番号" style="font:30px Galmuri14,monospace"><button class="b1" id="pvJoin">入る</button></div>
@@ -751,7 +787,7 @@ function pvpView(){
 function pvReset(){try{PV&&PV.peer&&PV.peer.destroy()}catch(e){}PV=null}
 function pvHost(){
   pvReset();const code=String(1000+Math.random()*9000|0);
-  PV={host:true,code,stage:'wait',me:{name:S.name,st:Math.max(1,stageOf(S.xp)),eq:S.eq},op:null,sc:[0,0],i:-1};
+  PV={host:true,code,stage:'wait',me:{name:S.name,st:Math.max(1,stageOf(PX())),eq:S.eq,sp:S.pet.sp},op:null,sc:[0,0],i:-1};
   const peer=new Peer('dopahan-'+code,window.PVCFG||{});PV.peer=peer;
   peer.on('error',e=>{if(e.type==='unavailable-id')return pvHost();toast('通信エラー：'+e.type);});
   peer.on('connection',c=>{if(PV.conn){c.close();return}PV.conn=c;pvWire(c)});
@@ -759,21 +795,21 @@ function pvHost(){
 }
 function pvJoin(code){
   if(!/^\d{4}$/.test(code)){toast('4けたの番号を入れてね');return}
-  pvReset();PV={host:false,code,stage:'conn',me:{name:S.name,st:Math.max(1,stageOf(S.xp)),eq:S.eq},op:null,sc:[0,0],i:-1};
+  pvReset();PV={host:false,code,stage:'conn',me:{name:S.name,st:Math.max(1,stageOf(PX())),eq:S.eq,sp:S.pet.sp},op:null,sc:[0,0],i:-1};
   const peer=new Peer(window.PVCFG||{});PV.peer=peer;
   peer.on('error',e=>{toast(e.type==='peer-unavailable'?'その番号の部屋が見つからないよ':'通信エラー：'+e.type);pvReset();pvpView()});
   peer.on('open',()=>{const c=peer.connect('dopahan-'+code,{reliable:true});PV.conn=c;pvWire(c)});
   pvDraw();
 }
 function pvWire(c){
-  c.on('open',()=>{c.send({t:'hello',name:PV.me.name,st:PV.me.st,eq:PV.me.eq})});
+  c.on('open',()=>{c.send({t:'hello',name:PV.me.name,st:PV.me.st,eq:PV.me.eq,sp:PV.me.sp})});
   c.on('data',pvMsg);
   c.on('close',()=>{if(PV&&PV.stage!=='end'){toast('相手が抜けちゃった');pvReset();if($('#v-pvp').classList.contains('on'))pvpView()}});
 }
 const pvSend=m=>{try{PV.conn.send(m)}catch(e){}};
 async function pvMsg(m){
   if(!PV)return;
-  if(m.t==='hello'){PV.op={name:String(m.name||'あいて').slice(0,10),st:Math.min(4,Math.max(1,+m.st||1)),eq:m.eq&&typeof m.eq==='object'?m.eq:{}};SFX.great();buzz([30,30,30]);
+  if(m.t==='hello'){PV.op={name:String(m.name||'あいて').slice(0,10),st:Math.min(4,Math.max(1,+m.st||1)),eq:m.eq&&typeof m.eq==='object'?m.eq:{},sp:Math.min(SPECIES.length-1,Math.max(0,+m.sp||0))};SFX.great();buzz([30,30,30]);
     if(PV.host){PV.lv=S.course===4?1:S.course;PV.stage='ready';pvDraw();setTimeout(pvNext,1800)}else{PV.stage='ready';pvDraw()}}
   if(m.t==='q'&&!PV.host){if(!LOADED[m.lv])await loadLv(m.lv,false);pvShow(m)}
   if(m.t==='a'&&PV.host)pvJudge(1,m.i,!!m.ok);
@@ -819,7 +855,7 @@ function pvEnd(sc){
 function pvDraw(){
   const v=$('#v-pvp');if(!v.classList.contains('on')||!PV)return;header();
   const op=PV.op,me=PV.me;
-  const pets=`<div class="pv-bar"><div id="pvMe" class="pv-p ${PV.last==='me'&&PV.stage==='r'?'jump':''}">${petSVG(me.st,false,me.eq)}<span>${esc(me.name)}</span><b>${PV.sc[0]}</b></div><b class="vs">VS</b><div class="pv-p ${PV.last==='op'&&PV.stage==='r'?'jump':''}">${op?petSVG(op.st,false,op.eq):'<span class="q">?</span>'}<span>${op?esc(op.name):'…'}</span><b>${PV.sc[1]}</b></div></div>`;
+  const pets=`<div class="pv-bar"><div id="pvMe" class="pv-p ${PV.last==='me'&&PV.stage==='r'?'jump':''}">${petSVG(me.st,false,me.eq,me.sp)}<span>${esc(me.name)}</span><b>${PV.sc[0]}</b></div><b class="vs">VS</b><div class="pv-p ${PV.last==='op'&&PV.stage==='r'?'jump':''}">${op?petSVG(op.st,false,op.eq,op.sp):'<span class="q">?</span>'}<span>${op?esc(op.name):'…'}</span><b>${PV.sc[1]}</b></div></div>`;
   if(PV.stage==='wait'){v.innerHTML=`<h2>通信対戦</h2><div class="pn pv-wait"><p>部屋の番号</p><div class="pv-code">${PV.code}</div><p class="mute">相手にこの番号を教えてね。入ってくるのを待ってるよ…</p><button class="b2" id="pvQuit">やめる</button></div>`;return}
   if(PV.stage==='conn'){v.innerHTML=`<h2>通信対戦</h2><div class="pn pv-wait"><p>部屋 ${esc(PV.code)} につないでるよ…</p><button class="b2" id="pvQuit">やめる</button></div>`;return}
   if(PV.stage==='ready'){v.innerHTML=`<h2>通信対戦</h2>${pets}<div class="pn pv-wait"><p class="pv-code" style="font-size:30px">${esc(op?op.name:'')} が来た！</p><p class="mute">まもなく開始…</p></div>`;return}
@@ -912,8 +948,8 @@ const norm=s=>s.replace(/[\s.,!?~。、！？]/g,'');
 /* 図鑑 */
 let flt='all',lim=60,dlv=0;
 function dex(){
-  header();const st=stageOf(S.xp);
-  $('#evo').innerHTML=STAGES.map((s,i)=>`<div class="${i>st?'lock':''}">${petSVG(i,i>st,{})}${i>st?'???':s.n}</div>`).join('');
+  header();const st=stageOf(PX());
+  $('#evo').innerHTML=`<p class="mh" style="grid-column:1/-1">相棒図鑑 ${new Set([...S.pdex.map(p=>p.sp),S.pet.sp]).size}/${SPECIES.length}種</p>`+SPECIES.map((sp,i)=>{const done=S.pdex.filter(p=>p.sp===i);const cur=S.pet.sp===i;const best=done.length?4:cur?stageOf(PX()):-1;return `<div class="${best<0?'lock':''}">${petSVG(Math.max(best,1),best<0,{},i)}${best<0?'???':sp.n+(done.length?' ×'+done.length:'')}</div>`}).join('')+(S.pdex.length?`<p class="mute" style="grid-column:1/-1">旅立った相棒：${S.pdex.map(p=>esc(p.name)).join('、')}</p>`:'');
   const q=$('#q').value.trim(),lab=['未学習','学習中','定着'];
   const rows=W.filter(w=>(dlv===0||w.lv===dlv)&&(flt==='all'||status(w.id)==+flt)&&(!q||w.k.includes(q)||w.j.includes(q)));
   $('#list').innerHTML=rows.length?rows.slice(0,lim).map(w=>{const s=status(w.id);return `<button class="wrow" data-say="${esc(w.k)}"><span><span class="ko">${esc(w.k)}</span> <span class="j">${esc(w.j)}</span></span><span class="st st${s}">${lab[s]}</span></button>`}).join(''):'<p class="mute">見つからないよ</p>';
@@ -927,7 +963,7 @@ let armed=false;
 $('#reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='本当に消す？もう一度押して';setTimeout(()=>{armed=false;e.target.textContent='全部リセット'},3000);return}S=fresh();save();armed=false;e.target.textContent='全部リセット';toast('リセットしたよ');go('home')};
 $('#petName').oninput=e=>{S.name=e.target.value.trim()||'별이';save();header()};
 $('#sndBtn').onclick=()=>{S.snd=!S.snd;save();sets()};
-$('#testVoice').onclick=()=>{speak('안녕하세요');if(!(TTS&&!ttsOff)&&!voice)toast('読み上げが使えない環境みたい。Claudeのアプリかブラウザで開き直してみてね')};
+$('#testVoice').onclick=()=>{speak('안녕하세요');if(window.DopaApp){try{if(!DopaApp.hasKorean())toast('韓国語の音声が入ってないみたい。設定→テキスト読み上げで韓国語を入れてね')}catch(e){}return}if(!(TTS&&!ttsOff)&&!voice)toast('読み上げが使えない環境みたい。Claudeのアプリかブラウザで開き直してみてね')};
 
 /* ナビ */
 function go(v){
@@ -947,6 +983,7 @@ document.addEventListener('click',e=>{
   if(t.id==='pvQuit'||t.id==='pvAgain'){pvReset();return pvpView()}
   if(t.dataset.ak!==undefined)return showGloss(t.dataset.ak,t.dataset.key,t.dataset.ti);
   if(t.hasAttribute('data-glx')){$('#gloss').classList.remove('on');document.body.classList.remove('glon');return}
+  if(t.id==='gradBtn')return graduate();
   if(t.dataset.wear)return wearItem(t.dataset.wear);
   if(t.hasAttribute('data-close')){closeModal();return}
   if(t.id==='gacha')return gacha();
@@ -976,12 +1013,12 @@ async function loadLv(l,show){
   LVC[l]=arr.length;LOADED[l]=true;
 }
 (async()=>{
-  try{loadGram();await loadLv(S.course===4?1:S.course,true);$('#ld').remove();go('home');initCloud();
+  try{loadGram();await loadLv(S.course===4?1:S.course,true);$('#ld').remove();go('home');initCloud();setTimeout(widgetSync,1500);
     for(const l of[1,2,3,0])if(!LOADED[l]){await loadLv(l,false);if($('#v-home').classList.contains('on'))home()}
   }catch(e){$('#ldp').textContent='単語データを読み込めませんでした。開き直してみてね。'}
 })();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator&&!window.DopaApp)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
