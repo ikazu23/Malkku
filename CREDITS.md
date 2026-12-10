@@ -6,4 +6,6 @@
 - 出題順の参考：国立国語院「한국어 학습용 어휘 목록」（2003）公共ヌリ第1類型。
 - フォント：Galmuri（© Lee Minseo）SIL Open Font License 1.1（fonts/LICENSE-Galmuri.txt）
 - 通信：PeerJS（MIT License）
-- 文法カードの説明・活用エンジン・アプリ本体：Claude作成
+- 文法コース：最初の19枚の説明と活用エンジンはClaude作成。それ以降の助詞・語尾・表現は韓国語基礎辞典（CC BY-SA 2.0 KR）を加工。
+- アプリ本体：Claude作成
+- 例文の解析：Kiwi（kiwipiepy, LGPL v3）で事前に形態素解析した結果を収録（解析器そのものは同梱していません）

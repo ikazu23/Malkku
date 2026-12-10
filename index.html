@@ -140,6 +140,16 @@ header h1{margin:0;font-size:30px;line-height:1.2}
 .rule{text-align:left;background:#0b0d22;border:2px solid var(--line);padding:10px 12px;font-size:15px;line-height:1.7}
 .gx{display:grid;gap:6px;text-align:left}.gx button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:2px dotted var(--line);padding:6px 10px;min-height:44px;text-align:left}
 .gx .ko{font-size:15px}.gx b.ko{color:var(--lamp)}
+.exs{line-height:2;text-align:left;font-size:15px}
+.tk{font:15px Galmuri14,monospace;min-height:0;padding:0 1px;border-bottom:2px dotted var(--line)}
+.tk.kn{color:var(--mint);border-bottom-color:var(--mint)}.tk.nm{color:var(--cy);border-bottom-style:solid}.tk.uk{border-bottom-color:transparent;color:var(--mute)}
+.ex .tk{margin:0;min-height:0;padding:0 1px;border:0;border-bottom:2px dotted var(--line);font-size:15px;display:inline;line-height:1.6}.ex .tk.kn{border-bottom-color:var(--mint)}.ex .tk.nm{border-bottom:2px solid var(--cy)}.ex .tk.uk{border-bottom-color:transparent}
+.ex .tk.fn{color:var(--mute)}.tk.wait{color:var(--mute)}.gl-b .fx{color:var(--lamp)}.gl-b b.ko.sm{font-size:15px}.gl-b{max-height:40vh;overflow:auto}
+.tk:active,.tk:focus-visible{background:var(--lamp);color:var(--dk)}
+.exm{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.pcb{flex:1;min-width:60px;height:8px;background:#262a55}.pcb i{display:block;height:100%;background:var(--mint)}
+.exm .exsp{min-height:36px;padding:0 10px;font-size:12px;border:2px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.gloss{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:12;display:none;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center;padding:10px 12px;max-width:520px;margin:0 auto;box-shadow:0 0 0 2px var(--night),0 0 0 4px var(--lamp)}
+.glon{padding-bottom:220px}.gloss.on{display:grid;animation:cin .2s steps(2)}.gl-b{display:grid;gap:2px}.gl-b b{font:30px Galmuri14,monospace;color:var(--lamp);font-weight:400}.gl-s,.gl-x{border:2px solid var(--line);display:grid;place-items:center}
 .jd{margin:-6px 0 0;font-size:15px;color:var(--ink);opacity:.85}
 .ex{border-top:2px dotted var(--line);padding-top:12px;text-align:left}.ex .ko{font-size:15px}
 .ex button{margin-top:6px;min-height:36px;padding:0 10px;font-size:12px;border:2px solid var(--line);display:inline-flex;align-items:center;gap:6px}
@@ -213,7 +223,7 @@ h2{font-size:30px;margin:6px 0 12px;line-height:1.2}
   <div class="pn set"><h3>音</h3><div class="sg"><button id="sndBtn"></button><button id="testVoice">読み上げテスト</button></div><p class="mute" style="margin:8px 0 0">読み上げはClaudeの音声を使います（使えないときは端末の韓国語音声）。</p></div>
   <div class="pn set"><h3>記録の保存</h3><p class="mute" id="cloud" style="margin:0 0 8px"></p><div class="sg"><button id="bkCopy">バックアップをコピー</button></div><textarea id="bkIn" class="search" rows="2" placeholder="バックアップコードを貼って復元" style="margin:8px 0;resize:vertical"></textarea><button class="b2" id="bkLoad">復元する</button></div>
   <div class="pn set"><h3>リセット</h3><button class="danger" id="reset">全部リセット</button></div>
-  <p class="src">収録 <span id="cnt"></span> 語。よく使う語から順に出題。記録はこのブラウザにだけ保存。<br>単語・品詞・等級・文法カードの説明と活用はClaude作成。<br>日本語訳・意味・例文・発音・漢字：国立国語院「韓国語基礎辞典」（2026年11月版、CC BY-SA 2.0 KR）。表示用に訳語の表記を整えています。<br>出題順の参考：国立国語院「한국어 학습용 어휘 목록」（2003）公共ヌリ第1類型。<br>フォント：Galmuri（SIL OFL 1.1）</p>
+  <p class="src">収録 <span id="cnt"></span> 語。よく使う語から順に出題。記録はこのブラウザにだけ保存。<br>単語・品詞・等級・文法コースの最初の19枚の説明と活用はClaude作成。それ以降の文法（助詞・語尾・表現）は韓国語基礎辞典より。<br>日本語訳・意味・例文・発音・漢字：国立国語院「韓国語基礎辞典」（2026年11月版、CC BY-SA 2.0 KR）。表示用に訳語の表記を整えています。<br>出題順の参考：国立国語院「한국어 학습용 어휘 목록」（2003）公共ヌリ第1類型。<br>フォント：Galmuri（SIL OFL 1.1）</p>
 </section>
 </main>
 
@@ -232,7 +242,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--lamp)}
 
 <script>
 {
-let W=[];const BYID={};const LVN={1:'初級',2:'中級',3:'上級',4:'文法'};const LVC={1:0,2:0,3:0,4:19};const LOADED={4:true};
+let W=[];const BYID={};const LVN={0:'その他',1:'初級',2:'中級',3:'上級',4:'文法'};const LVC={0:0,1:0,2:0,3:0,4:19};const LOADED={4:true};
 const MIG={"가게": "17287", "가깝다": "65200", "가끔": "65204", "가다01": "27500", "가르치다01": "62255", "가방01": "18259", "가볍다": "26788", "가수11": "62256", "가슴01": "62908", "가운데": "44486", "가을01": "32204", "가장01": "26795", "가져오다": "53818", "가족01": "44487", "가지다": "65234", "간호사": "31450", "갈비01": "57275", "감기04": "28635", "감사08": "46944", "감사하다05": "71728", "갑자기": "26797", "값": "20178", "강01": "30203", "같다": "62076", "같이": "26799", "개03": "64115", "개10": "22784", "개월": "17304", "거01": "62331", "거기01": "62258", "거리01": "20187", "거울01": "59325", "걱정": "17232", "걱정하다": "60091", "건강03": "36670", "건강하다02": "17317", "건물03": "28029", "걷다02": "29667", "걸다02": "65528", "걸어가다": "32042", "걸어오다01": "64368", "검은색": "31663", "것01": "62835", "게임": "57276", "겨울": "64367", "결혼": "31665", "결혼식": "31666", "결혼하다": "17314", "경찰04": "25949", "경찰관": "25950", "경찰서": "25960", "경치02": "26024", "계란": "15355", "계속04": "17692", "계시다": "17749", "계절01": "22537", "계획01": "23324", "고기01": "31685", "고등학교": "23380", "고등학생": "23381", "고맙다01": "20041", "고양이": "18779", "고프다": "18396", "고향02": "27364", "곧01": "26802", "곳01": "18661", "공01": "19496", "공부01": "36672", "공부하다": "23394", "공원03": "31849", "공중전화": "23600", "공책01": "15252", "공항02": "25620", "공휴일": "27216", "과10": "27223", "과일01": "18264", "과자02": "18286", "괜찮다": "60097", "교과서": "28629", "교수06": "31684", "교실": "64472", "교통01": "64469", "교회02": "64370", "구01": "34882", "구경01": "64484", "구두01": "26805", "구름01": "64487", "구십": "28637", "구월02": "20190", "군인": "62241", "권01": "62537", "귀01": "60201", "그01": "43883", "그02": "60235", "그거": "62251", "그것": "31953", "그곳": "17207", "그날": "36674", "그동안": "60236", "그때": "29683", "그래01": "27656", "그래03": "27656", "그러나": "62263", "그러니까": "58609", "그러면": "58276", "그런데": "70717", "그럼01": "60346", "그럼02": "62277", "그렇다": "61178", "그렇지만": "70718", "그릇01": "31674", "그리고": "62240", "그리다02": "57277", "그림01": "29687", "그분": "60635", "그쪽": "17206", "극장": "31667", "근처": "62061", "금요일": "17289", "급04": "62836", "기다리다": "62264", "기분01": "20192", "기숙사": "18273", "기차01": "60632", "길01": "59251", "길다02": "26808", "김치01": "28818", "깎다": "57278", "깨끗하다": "60323", "꼭03": "48064", "꽃01": "62838", "꿈01": "57279", "끄다01": "73443", "끝01": "48072", "끝나다": "34734", "끝내다": "29692", "나03": "60931", "나가다": "71456", "나다01": "62210", "나라01": "29699", "나무01": "32750", "나쁘다01": "26816", "나오다": "62233", "나이01": "60486", "나중01": "62275", "날01": "62254", "날다01": "61530", "날씨01": "60630", "날짜01": "58157", "남녀": "60628", "남동생": "26820", "남자02": "60865", "남쪽": "63619", "남편01": "31919", "남학생": "58151", "낮": "64497", "낮다": "58155", "내년": "64517", "내다02": "89906", "내려가다": "63723", "내려오다": "64559", "내리다01": "73353", "내일": "30193", "냉장고": "31524", "너01": "64390", "너무01": "28183", "넓다": "64511", "넣다": "64509", "네02": "64556", "네03": "17294", "넥타이": "17258", "넷01": "34873", "넷째": "90892", "년02": "26823", "노란색": "17234", "노래01": "20195", "노래하다": "64513", "노트02": "32788", "놀다01": "88353", "놀라다": "61607", "높다": "64523", "놓다01": "89534", "누구": "62078", "누나01": "32205", "눈01": "72704", "눈04": "20198", "눈물01": "55290", "뉴스": "32795", "늦다": "61181", "다03": "58175", "다녀오다": "64529", "다니다": "29702", "다르다01": "26824", "다른": "64530", "다리01": "62840", "다리02": "28826", "다섯": "58111", "다섯째": "90895", "다시01": "62539", "다음01": "64531", "닦다01": "60316", "단어": "57287", "닫다02": "57289", "달05": "62266", "달다07": "62741", "달러": "57291", "달력": "60489", "닭": "30202", "닭고기": "62268", "담배": "63662", "대답": "64540", "대답하다": "85938", "대사관": "27805", "대학01": "61281", "대학교": "66319", "대학생": "66320", "대화06": "64562", "댁01": "64392", "더01": "26829", "덥다01": "44484", "도서관": "40295", "도시03": "70743", "도와주다": "70744", "도착01": "64543", "도착하다01": "70745", "돈01": "17204", "돌아가다": "74103", "돌아오다": "66268", "돕다": "17203", "동물": "70747", "동생01": "70748", "동안01": "70749", "동쪽": "63642", "돼지": "62269", "돼지고기": "89811", "되다01": "89858", "두01": "71458", "둘01": "34869", "둘째": "90911", "뒤01": "67477", "드리다01": "61168", "듣다01": "74104", "들다01": "71686", "들다04": "57293", "들어가다01": "67877", "들어오다": "74105", "등산": "40293", "따뜻하다": "57297", "딸01": "30210", "딸기": "70787", "때01": "74123", "때문": "64555", "떠나다": "53746", "떡01": "20199", "또": "51887", "똑같다": "70801", "똑바로": "70810", "뛰다01": "65532", "뛰다02": "65532", "뜨겁다": "66027", "라디오": "66029", "라면01": "62270", "마리01": "51771", "마시다": "64682", "마음01": "20911", "마지막": "28843", "마흔": "87909", "만06": "64558", "만나다": "66591", "만들다": "60317", "많다": "69295", "많이": "66030", "말01": "27260", "말다03": "69296", "말씀": "27365", "말씀하다": "17200", "말하다": "62103", "맑다01": "66031", "맛01": "66228", "맛없다": "29721", "맛있다": "70811", "매우01": "61510", "매일": "58103", "맥주": "30216", "맵다": "74131", "머리01": "66234", "먹다02": "58272", "먼저": "54839", "멀다02": "26833", "메뉴": "57299", "며칠": "36676", "명03": "70812", "몇": "66235", "모두01": "64739", "모든": "70813", "모르다": "29712", "모자08": "69297", "목01": "89861", "목요일": "55874", "목욕": "28643", "몸01": "74138", "못하다": "91168", "무겁다": "58159", "무슨": "66237", "무엇": "17199", "문05": "43832", "문제06": "66246", "묻다03": "69471", "물01": "17596", "물건": "66247", "물론01": "89812", "물어보다": "69473", "뭐": "27525", "미안하다": "67883", "미터02": "58160", "밑01": "66592", "바꾸다": "17198", "바나나": "31451", "바다": "26497", "바람01": "85627", "바로02": "64744", "바쁘다": "66248", "바지01": "66249", "박물관": "36677", "밖": "17878", "반07": "57623", "반11": "57301", "반갑다": "70861", "받다01": "66636", "발01": "67886", "발음01": "57199", "밝다": "62105", "밤01": "74178", "밥01": "62683", "방07": "29724", "방학": "20207", "배01": "20211", "배02": "29729", "배03": "31454", "배고프다": "29316", "배부르다": "58913", "배우다01": "62088", "백05": "36019", "백화점": "26844", "버리다01": "65570", "버스02": "36678", "번04": "26846", "번호02": "31457", "벌써": "58977", "벗다": "58494", "별01": "58366", "병04": "62694", "병05": "62777", "병원02": "62271", "보내다": "66375", "보다01": "61190", "보다02": "26847", "보통": "62800", "복잡하다": "66274", "볼펜02": "59469", "봄01": "20219", "부르다01": "57304", "부모01": "29559", "부모님": "62272", "부부03": "32206", "부엌": "62273", "부인01": "62505", "북쪽": "59309", "분01": "27780", "분08": "70891", "불01": "61154", "불다01": "74179", "비01": "36681", "비누": "60409", "비디오": "60941", "비슷하다02": "65864", "비싸다": "66318", "비행기": "15679", "빠르다": "68755", "빨간색": "26849", "빨리": "57305", "빵01": "23402", "사11": "58114", "사과05": "66371", "사다": "49419", "사람": "58161", "사랑01": "66649", "사랑하다": "62743", "사무실": "61202", "사십": "58123", "사용하다03": "61643", "사월02": "20228", "사이01": "61187", "사장15": "61274", "사전22": "61329", "사진07": "28030", "사탕02": "57306", "산01": "20954", "산책": "62506", "살04": "67887", "살다01": "69579", "삼06": "61854", "삼십": "61994", "삼월": "61884", "새03": "30197", "새06": "17884", "색03": "20231", "색깔": "57307", "생각01": "58162", "생각하다": "66376", "생기다": "67898", "생선": "26850", "생일02": "63220", "생활": "74183", "샤워": "62296", "서다01": "68756", "서로01": "66374", "서른": "31570", "서점03": "24163", "서쪽": "65559", "선물03": "36685", "선물하다": "63131", "선생01": "65114", "선생님": "62818", "설명": "65116", "설명하다": "65117", "설탕": "62507", "세01": "17194", "세13": "64008", "세수04": "63547", "세탁기": "77632", "센티미터": "65101", "셋": "29602", "셋째": "71140", "소개하다01": "84999", "소금01": "61167", "소파06": "62508", "소풍02": "26854", "속01": "71278", "손01": "17608", "손가락": "55504", "손님": "71279", "쇠고기": "64228", "쇼핑": "58107", "수건": "26856", "수박01": "29555", "수업04": "64597", "수영02": "64611", "수영장": "26858", "수요일": "28236", "숙제03": "65226", "숟가락": "65154", "술01": "65157", "술06": "83166", "쉬다03": "71280", "쉰": "93500", "쉽다": "66314", "슈퍼마켓": "62509", "스무": "17822", "스물": "93505", "스키": "83172", "스트레스": "62510", "스포츠": "62511", "슬프다": "65103", "시06": "57258", "시10": "65107", "시간04": "62841", "시계01": "30190", "시원하다": "71281", "시월01": "65299", "시작01": "36687", "시작되다01": "66566", "시작하다01": "66567", "시장04": "17193", "시험03": "20233", "식당": "36693", "식사03": "29596", "식사하다02": "17855", "식탁": "26869", "신다": "17192", "신문10": "65337", "신발": "30213", "실례01": "26872", "실례하다": "66284", "싫다01": "57271", "싫어하다": "64963", "십": "28847", "십이월": "27764", "십일월": "57272", "싶다": "62657", "싸다05": "29718", "싸우다": "29732", "쓰다01": "65172", "쓰다02": "65173", "쓰다03": "71285", "쓰레기": "29590", "씨07": "58145", "씻다": "17191", "아02": "16247", "아기01": "20235", "아내01": "30196", "아니01": "65980", "아니다": "26878", "아니요": "17189", "아들": "20240", "아래01": "71288", "아름답다": "71290", "아마01": "71248", "아무01": "71327", "아버지": "71343", "아빠": "26148", "아이01": "62843", "아이스크림": "26886", "아저씨": "26237", "아주01": "72484", "아주머니": "89820", "아줌마": "72485", "아직01": "71254", "아침": "27368", "아파트": "29610", "아프다": "62239", "아홉": "29609", "아흔": "93507", "안01": "74890", "안경03": "31484", "안녕": "17298", "안녕하다": "72523", "안녕히": "28415", "안다01": "72225", "안되다01": "73915", "앉다": "71463", "않다": "17186", "알다": "89445", "앞": "88648", "야구02": "62512", "약07": "72379", "약국02": "28647", "약속": "36695", "약속하다": "71584", "양말01": "62513", "양복01": "73257", "얘기": "74194", "얘기하다": "74202", "어02": "26153", "어깨01": "29970", "어느01": "62822", "어디01": "60319", "어떠하다": "72244", "어떤": "17185", "어떻다": "70482", "어렵다": "62232", "어른01": "72574", "어린이01": "36698", "어머니01": "74361", "어서01": "67026", "어제01": "67075", "언니": "31971", "언제01": "17860", "언제나": "67285", "얼굴01": "17183", "얼마": "29750", "얼마나": "67316", "엄마": "67098", "없다01": "89917", "에어컨": "62514", "여권02": "70992", "여기01": "17863", "여덟": "17284", "여동생": "71002", "여든": "93503", "여러": "17300", "여러분": "28028", "여름01": "67701", "여보세요": "17866", "여섯": "29614", "여자02": "27369", "여학생": "58152", "여행02": "28026", "여행하다01": "30209", "역14": "70724", "역사04": "62515", "연습03": "26887", "연습하다03": "67535", "연필": "67785", "열03": "67805", "열다02": "66574", "열쇠": "26888", "열심히": "67512", "영화01": "71624", "옆": "20243", "예06": "73966", "예쁘다": "89697", "예순": "87910", "옛날": "57273", "오04": "31635", "오늘": "68206", "오다01": "69514", "오래02": "57308", "오래간만": "68088", "오랜만": "68090", "오렌지": "68091", "오르다": "69518", "오른쪽": "17252", "오빠": "68006", "오십": "26889", "오월01": "62516", "오전02": "20246", "오후02": "67457", "올라가다": "89867", "올해": "67842", "옷01": "30159", "왜02": "67848", "왜냐하면": "67850", "외국02": "68121", "외국어": "31485", "외국인": "26210", "왼쪽": "30191", "요리05": "30199", "요리하다02": "9471", "요일": "67865", "요즈음": "30217", "요즘": "20250", "우리03": "17182", "우리나라": "70403", "우산01": "71103", "우유02": "26890", "우체국": "31486", "운동02": "69521", "운동장": "26891", "운동하다": "69522", "운동화": "22460", "운전02": "69304", "운전하다": "69313", "울다01": "69523", "웃다": "71461", "원01": "27771", "월02": "69602", "월요일": "70069", "위01": "71462", "위험": "61283", "위험하다": "69909", "유명하다01": "29716", "유월01": "70633", "육02": "70820", "육십": "71104", "은행02": "71109", "음식": "71114", "음악01": "71115", "의사12": "20256", "의자03": "71121", "이03": "69529", "이05": "71687", "이09": "71125", "이거01": "71128", "이것": "44878", "이곳": "71130", "이때": "71134", "이런01": "17869", "이렇다": "71157", "이름": "71692", "이번01": "29737", "이분01": "71152", "이십": "31648", "이야기": "60321", "이야기하다": "17179", "이월01": "26893", "이제01": "61172", "이쪽02": "71694", "이해하다02": "69534", "인사01": "70760", "인사02": "66311", "인사하다": "17178", "일01": "91895", "일05": "31523", "일07": "72294", "일곱": "70778", "일어나다": "71696", "일요일": "30198", "일월01": "26894", "일주일": "30189", "일찍": "26226", "일하다": "57309", "일흔": "68745", "읽다": "68752", "잃다": "17177", "잃어버리다": "68753", "입": "62276", "입다01": "17174", "있다01": "68796", "잊다01": "70067", "잊어버리다": "89801", "잎01": "70793", "자다01": "69511", "자동차": "70799", "자리01": "60332", "자전거": "62517", "자주01": "71199", "작년": "30184", "작다01": "69513", "잔03": "17371", "잘02": "58939", "잘하다": "70073", "잠01": "70078", "잠깐": "57312", "잠시": "71203", "잠자다": "57314", "잡다01": "70378", "잡수시다": "71205", "잡지": "62518", "장22": "29607", "장미05": "31498", "장소05": "30185", "재미01": "75754", "재미없다": "57315", "재미있다": "71212", "저03": "44506", "저04": "71215", "저거01": "29739", "저것": "31952", "저곳": "71217", "저기01": "71218", "저녁": "71220", "저쪽": "75761", "적다01": "71234", "적다02": "62051", "전08": "17301", "전화07": "20260", "전화번호": "58153", "전화하다02": "70847", "점심": "70868", "점심시간": "26896", "젓가락": "77501", "정류장": "62519", "정말01": "61173", "제일04": "58278", "조금01": "61176", "조용하다01": "58167", "졸업": "31842", "졸업하다": "91755", "좀02": "75798", "종이01": "75802", "좋다01": "79033", "좋아하다": "27929", "죄송하다": "91763", "주26": "46811", "주다01": "82136", "주말02": "19548", "주소01": "90778", "주스": "26899", "주인01": "62520", "죽다01": "20851", "준비": "86434", "준비하다": "86437", "중요하다02": "91873", "중학교": "30212", "중학생": "62521", "즐겁다": "62101", "지갑03": "31502", "지금03": "62522", "지난달": "26900", "지난주": "58105", "지내다01": "17173", "지도03": "57319", "지우개": "71488", "지우다01": "17802", "지하": "62524", "지하철": "71490", "질문": "63663", "질문하다": "71550", "집01": "71358", "짜다03": "71578", "짧다": "71363", "쪽05": "58147", "찌개01": "26901", "찍다02": "63320", "차06": "62525", "차09": "61117", "참01": "71761", "창문": "71809", "찾다": "57320", "책01": "71468", "책상01": "72039", "처음": "17170", "천03": "17167", "천천히": "26902", "첫째": "17313", "청바지": "30117", "청소06": "32789", "청소하다03": "32790", "초대06": "72125", "초대하다02": "17163", "초등학교": "32791", "초콜릿": "72128", "추다02": "17161", "축구04": "36700", "축하하다": "63664", "출발하다": "72141", "춤01": "29542", "춤추다": "72145", "춥다": "72146", "취미04": "72149", "층02": "20264", "치다02": "57323", "치마01": "57331", "치약": "26903", "친구02": "29742", "친절하다": "72157", "칠01": "71470", "칠십": "35087", "칠월": "30186", "칠판": "18796", "침대02": "36702", "칫솔": "31504", "카드": "71472", "카메라": "57332", "칼01": "26905", "커피": "27372", "컴퓨터": "72167", "컵": "32792", "켜다01": "72168", "코01": "46814", "콜라": "17238", "크다01": "66586", "키01": "20269", "타다02": "17160", "태권도": "58168", "태어나다": "72180", "택시": "18772", "테니스": "37605", "테이블": "72186", "텔레비전": "27373", "토요일": "30214", "티브이": "71302", "팀01": "20274", "파란색": "71305", "파티": "26907", "팔01": "32794", "팔03": "31598", "팔다": "71482", "팔십": "26908", "팔월": "30188", "퍼센트": "71319", "편지02": "24147", "포도06": "62808", "표04": "71353", "피곤하다": "60291", "피아노01": "31505", "피우다01": "73272", "필요": "72405", "필요하다": "46945", "하나": "20283", "하늘01": "20311", "하다01": "73277", "하지만": "72412", "학교": "73276", "학년": "31671", "학생": "31670", "한01": "73278", "한글01": "91525", "한번": "57334", "한복": "48061", "한자02": "72461", "할머니": "27375", "할아버지": "74121", "함께": "72465", "항상": "83162", "해01": "72468", "핸드폰": "58170", "허리01": "30201", "형01": "20286", "호14": "26911", "호텔": "30215", "혼자01": "30207", "화06": "74134", "화요일": "73231", "화장실": "30211", "환자03": "31669", "회사04": "31668", "회의04": "73244", "후08": "62885", "휴일": "73252", "휴지02": "44797", "휴지통": "31509", "흰색": "62883", "힘01": "28633", "힘들다": "91737", "1": "64556", "2": "17189", "6": "58161", "7": "29742", "8": "44487", "9": "67098", "10": "70748", "11": "62818", "12": "31670", "13": "73276", "14": "71358", "15": "29724", "16": "17596", "17": "62683", "18": "27372", "19": "23402", "20": "31685", "21": "18264", "22": "66371", "23": "71114", "24": "62841", "25": "68206", "26": "30193", "27": "67075", "28": "27368", "29": "71220", "30": "74178", "31": "19548", "32": "17204", "33": "71468", "35": "60321", "36": "20195", "37": "71624", "38": "28030", "39": "20260", "41": "60630", "42": "36681", "43": "72704", "44": "20311", "45": "58366", "46": "20911", "47": "66649", "48": "57279", "50": "71692", "51": "27260", "52": "59251", "53": "17287", "54": "62271", "55": "30211", "56": "27500", "57": "69514", "58": "58272", "59": "64682", "60": "61190", "61": "68752", "62": "65172", "63": "74104", "64": "62103", "65": "89445", "66": "29712", "67": "27929", "68": "64963", "69": "73277", "70": "23394", "71": "69511", "72": "71696", "73": "66591", "74": "62264", "75": "49419", "76": "60317", "77": "88353", "78": "71461", "79": "69523", "80": "69579", "81": "82136", "82": "66636", "83": "68796", "84": "89917", "85": "79033", "86": "26816", "87": "66586", "88": "69513", "89": "69295", "90": "71234", "91": "70811", "92": "71212", "93": "89697", "95": "44484", "96": "72146", "97": "66248", "98": "62239", "99": "60291", "100": "29316", "103": "62232", "104": "66314", "105": "61173", "107": "28183", "108": "61176", "109": "66030", "110": "26799", "111": "57305", "112": "26902", "113": "62522", "114": "62539", "115": "67848", "116": "60319", "117": "27525", "118": "62078", "119": "17860"};
 const DAY=864e5,K='dopahan-v1';
 const $=s=>document.querySelector(s);
@@ -385,14 +395,14 @@ let Q=[],qi=0,shown=false,run=0,busy=false;
 const PRAISE=['나이스!','천재!','대박!','최고!','완벽!','짱!'];
 function startLearn(){
   run=0;let due=shuf(dueList()).slice(0,40);
-  const SRC=S.course===4?GR:W;let nw=SRC.filter(w=>w.lv===S.course&&!S.cards[w.id]).slice(0,S.course===4?3:Math.max(0,S.daily-S.newToday));
+  const SRC=S.course===4?GR:W;let nw=SRC.filter(w=>w.lv===S.course&&!S.cards[w.id]).slice(0,S.course===4?Math.max(0,Math.max(3,Math.round(S.daily/2))-S.newToday):Math.max(0,S.daily-S.newToday));
   if(!due.length&&!nw.length){nw=SRC.filter(w=>w.lv===S.course&&!S.cards[w.id]).slice(0,S.course===4?2:5)}
   Q=[...due.map(w=>({w,isNew:false})),...nw.map(w=>({w,isNew:true}))];qi=0;shown=false;learn(true);
 }
 const fmt=d=>d<1?'10分':d<30?d+'日':Math.round(d/30)+'か月';
 function next(id,r){const c=S.cards[id]||{ivl:0,ease:2.5};if(!r)return 0;const b=Math.max(c.ivl,1);return r===1?Math.max(1,Math.round(b*1.2)):r===2?Math.round(c.ivl?b*c.ease:1):Math.round(Math.max(4,b*c.ease*1.4))}
 function learn(anim){
-  const v=$('#v-learn');header();
+  const v=$('#v-learn');{const g=$('#gloss');if(g)g.classList.remove('on')}header();
   if(qi>=Q.length){v.innerHTML=`<div class="pn done"><div class="sp">${petSVG(stageOf(S.xp))}</div><h2>${Q.length?'今日はここまで！ 수고했어':'今は何もないよ'}</h2><p class="mute">${Q.length?'忘れたころにまた復習が出てくるよ。':'新しい単語は明日また増えるよ。'}</p><button class="b1" data-go="battle">バトルで腕だめし →</button><div class="gap"></div><button class="b2" data-go="home">ホームへ</button></div>`;if(Q.length){SFX.lvl();burst(innerWidth/2,innerHeight/3,100,1.6)}return}
   const{w,isNew}=Q[qi],st=stageOf(S.xp),nx=STAGES[st+1];
   if(w.g){gCard(v,w,isNew,anim,st,nx);return lmBar(v)}
@@ -400,7 +410,7 @@ function learn(anim){
   v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag${isNew?'':' rv'}">${isNew?'NEW':'復習'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko${w.k.length>6?' s':w.k.length>4?' m':''}">${esc(w.k)}</div><button class="spk" data-say="${esc(w.k)}" aria-label="読み上げ">${ic('spk','#eceaff').replace('<svg','<svg style="width:22px;height:22px"')}</button>
-   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.pr?`<span>発音 <b class="ko">[${esc(w.pr)}]</b></span>`:''}${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>${w.e?`<div class="ex"><div class="ko">${esc(w.e)}</div><button data-say="${esc(w.e)}">${ic('spk').replace('<svg','<svg style="width:14px;height:14px"')}例文</button></div>`:''}`:`<p class="mute">意味を思い出してからめくってね</p>`}
+   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.pr?`<span>発音 <b class="ko">[${esc(w.pr)}]</b></span>`:''}${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>${w.e?`<div class="ex">${exHTML(w.e,w.lv,w.id)}</div>`:''}`:`<p class="mute">意味を思い出してからめくってね</p>`}
   </div><div class="gap"></div>
   ${!shown?`<button class="b1" id="show">めくる</button>`:isNew?`<div class="rate"><button class="r0" data-r="0">わからない<small>すぐまた出る</small></button><button class="r2" data-r="2">覚えた<small>明日</small></button></div>`:
   `<div class="rate"><button class="r0" data-r="0">もう一回<small>10分</small></button><button class="r1" data-r="1">むずい<small>${fmt(next(w.id,1))}</small></button><button class="r2" data-r="2">OK<small>${fmt(next(w.id,2))}</small></button><button class="r3" data-r="3">楽勝<small>${fmt(next(w.id,3))}</small></button></div>`}`;
@@ -409,11 +419,20 @@ function learn(anim){
 function lmBar(v){v.insertAdjacentHTML('afterbegin',`<div class="lm"><button data-lm="flip" class="${S.lmode!=='type'?'on':''}">めくって覚える</button><button data-lm="type" class="${S.lmode==='type'?'on':''}">打って覚える</button></div>`)}
 function rateBtns(w,isNew){return isNew?`<div class="rate"><button class="r0" data-r="0">わからない<small>すぐまた出る</small></button><button class="r2" data-r="2">覚えた<small>明日</small></button></div>`:`<div class="rate"><button class="r0" data-r="0">もう一回<small>10分</small></button><button class="r1" data-r="1">むずい<small>${fmt(next(w.id,1))}</small></button><button class="r2" data-r="2">OK<small>${fmt(next(w.id,2))}</small></button><button class="r3" data-r="3">楽勝<small>${fmt(next(w.id,3))}</small></button></div>`}
 function gCard(v,w,isNew,anim,st,nx){
+  if(w.off)return oCard(v,w,isNew,anim,st,nx);
   const ex=gExamples(w);
   v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW 文法':'文法'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko s">${esc(w.k)}</div>
    ${shown?`<div class="mean">${esc(w.j)}</div><div class="rule">${esc(w.rule)}</div><div class="gx">${ex.map(e=>`<button data-say="${esc(e.a)}"><span class="ko">${esc(e.v.k)}</span><span class="mute">${esc(e.v.j)}</span><b class="ko">→ ${esc(e.a)}</b></button>`).join('')}</div>`:`<p class="mute">${w.ty?'どう変わるか思い出してからめくってね':'意味とつけ方を思い出してからめくってね'}</p>`}
+  </div><div class="gap"></div>
+  ${!shown?`<button class="b1" id="show">めくる</button>`:rateBtns(w,isNew)}`;
+}
+function oCard(v,w,isNew,anim,st,nx){
+  v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(S.xp-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
+  <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW ':''}${esc(w.kind)}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
+   <div class="word ko s">${esc(w.k)}</div>
+   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${w.rule?`<div class="rule">${esc(w.rule)}</div>`:''}${w.ex.map((e,n)=>e?`<div class="ex">${exHTML(e,'g',w.id+'_'+n)}</div>`:'').join('')}`:`<p class="mute">意味を思い出してからめくってね</p>`}
   </div><div class="gap"></div>
   ${!shown?`<button class="b1" id="show">めくる</button>`:rateBtns(w,isNew)}`;
 }
@@ -519,6 +538,7 @@ const GR=[
 ['lsu','lsu','-(으)ㄹ 수 있어요','〜できる','パッチム無し→ㄹ 수 있어요、パッチム有り→을 수 있어요（할 수 있어요、읽을 수 있어요）。','V']
 ].map(([key,f,k,j,rule,vo,ty])=>({id:'g:'+key,g:true,key,f,k,j,rule,vo:vo==='V',ty:ty||'',lv:4}));
 const FN=Object.fromEntries(GR.filter(g=>!g.ty).map(g=>[g.f,g.j.split('（')[0]]));
+async function loadGram(){try{const a=await(await fetch('data/gram.json')).json();for(const[id,k,kind,j,jd,rule,e1,e2]of a){if(BYID[id])continue;const g={id,g:true,off:true,k,kind,j,jd,rule,ex:[e1,e2],lv:4};BYID[id]=g;GR.push(g)}LVC[4]=GR.length;if($('#v-home').classList.contains('on'))home()}catch(e){}}
 const known=g=>!!S.cards[g.id];
 const typeOK=t=>t==='r'||GR.some(g=>g.ty===t&&known(g));
 function gExamples(g){
@@ -533,7 +553,7 @@ function distract(v,f,ans){
   return shuf([...o]).slice(0,3);
 }
 function conjQ(){
-  const gs=GR.filter(g=>!g.ty&&known(g));const g=gs.length?gs[Math.random()*gs.length|0]:GR[0];
+  const gs=GR.filter(g=>g.f&&!g.ty&&known(g));const g=gs.length?gs[Math.random()*gs.length|0]:GR[0];
   const vs=VB.filter(v=>typeOK(v.t)&&(!g.vo||v.p==='V'));const v=vs[Math.random()*vs.length|0];
   const ans=conj(v,g.f);
   B.w={id:'c',k:ans,j:`${v.k}（${v.j}）→ ${FN[g.f]}`,rule:g.rule,gid:g.id};
@@ -592,7 +612,7 @@ function finishType(gave){
   else if(isNew){r=2;label='覚えた！'}
   else if(T.hints===0){r=sec<6?3:2;extra=1+(sec<6?2:0);label=sec<6?'⚡ SPEED PERFECT':'PERFECT'}
   else{r=1;label='ヒントでクリア'}
-  $('#tres').innerHTML=`${w.pr?`<div class="mute">発音 <span class="ko">[${esc(w.pr)}]</span></div>`:''}${w.e?`<div class="ex"><div class="ko">${esc(w.e)}</div></div>`:''}<button class="b1" id="tnext">${gave?'次へ（また出るよ）':'次へ'}</button>`;
+  $('#tres').innerHTML=`${w.pr?`<div class="mute">発音 <span class="ko">[${esc(w.pr)}]</span></div>`:''}${w.e?`<div class="ex">${exHTML(w.e,w.lv,w.id)}</div>`:''}<button class="b1" id="tnext">${gave?'次へ（また出るよ）':'次へ'}</button>`;
   $('#slots').classList.add(gave?'gv':'win');speak(w.k);
   if(!gave){const[x,y]=ctr($('#slots'));burst(x,y,T.hints?30:60,T.hints?1:1.4);if(label)floatTxt(label,x,y-50,T.hints?'#ffcf5c':'#6ff2c2')}
   T.r=r;T.extra=extra;
@@ -812,6 +832,47 @@ function pvDraw(){
   if(!done){clearInterval(PV.iv);PV.iv=setInterval(()=>{const e=$('#pvTime');if(!e||!PV||PV.stage!=='q'){clearInterval(PV&&PV.iv);return}e.innerHTML=segHTML(Math.max(0,1-(Date.now()-PV.t0)/PVT))},250)}
 }
 
+/* 例文の単語タップ（形態素解析済みデータ） */
+const NAMES={'지수':'ジス','승규':'スンギュ','민준':'ミンジュン','유민':'ユミン'};
+const ANA={},ANAP={};
+function loadAna(k){if(ANA[k])return Promise.resolve(ANA[k]);if(!ANAP[k])ANAP[k]=fetch('data/ana'+k+'.json').then(r=>r.json()).then(j=>ANA[k]=j).catch(()=>{delete ANAP[k];return null});return ANAP[k]}
+let EXN=0;
+function exHTML(s,ak,key){
+  if(!s)return'';const id='ex'+(EXN++);
+  const draw=()=>{const el=document.getElementById(id);if(!el)return;const a=ANA[ak]&&ANA[ak][key];el.innerHTML=exInner(s,a,ak,key)};
+  if(!ANA[ak])loadAna(ak).then(draw);
+  return `<div id="${id}">${exInner(s,ANA[ak]&&ANA[ak][key],ak,key)}</div>`;
+}
+function exInner(s,a,ak,key){
+  const toks=s.split(/\s+/).filter(Boolean);let known=0,total=0;
+  const html=toks.map((t,i)=>{const r=a&&a[i];if(!/[가-힣]/.test(t))return esc(t);total++;
+    if(!r)return `<span class="tk wait">${esc(t)}</span>`;
+    const ids=r[0]?r[0].split(','):[];let cls='tk';
+    if(ids.some(x=>x[0]==='#')){cls+=' nm';known++}
+    else if(ids.some(x=>S.cards[x])){cls+=' kn';known++}
+    else if(!ids.length)cls+=' fn';
+    return `<button class="${cls}" data-ak="${ak}" data-key="${esc(key)}" data-ti="${i}">${esc(t)}</button>`}).join(' ');
+  const pc=total?Math.round(known/total*100):0;
+  return `<div class="exs ko">${html}</div><div class="exm"><span class="mute">${a?'わかる単語 '+pc+'%':'解析を読み込み中…'}</span><span class="pcb"><i style="width:${a?pc:0}%"></i></span><button class="exsp" data-say="${esc(s)}">${ic('spk').replace('<svg','<svg style="width:14px;height:14px"')}例文</button></div>`;
+}
+function showGloss(ak,key,ti){
+  const a=ANA[ak]&&ANA[ak][key];if(!a)return;const r=a[+ti];if(!r)return;
+  const ids=r[0]?r[0].split(','):[],alt=r[2]?r[2].split(','):[];let h='',say='';
+  const one=w=>`<b class="ko">${esc(w.k)}</b><span>${esc(w.j)}</span><span class="mute">${esc(w.p)}・${LVN[w.lv]||'辞典'}${S.cards[w.id]?'・学習済み':''}</span>`;
+  const ws=ids.filter(x=>x[0]!=='#').map(x=>BYID[x]).filter(Boolean),nm=ids.find(x=>x[0]==='#');
+  if(nm){const n=nm.slice(1);h+=`<b class="ko">${esc(n)}</b><span>人の名前（${NAMES[n]||''}）。辞典の例文によく出てくるよ</span>`;say=n}
+  if(ws.length===1){h+=one(ws[0]);say=ws[0].k}
+  else if(ws.length>1){const same=ws.every(w=>w.k===ws[0].k);
+    if(same){h+=`<b class="ko">${esc(ws[0].k)}</b><span class="mute">同じつづりの単語がいくつかあるよ（文に合うほうを選んでね）</span>`+ws.map((w,i)=>`<span>${'①②③'[i]} ${esc(w.j)}<span class="mute">（${esc(w.p)}・${LVN[w.lv]||'辞典'}）</span></span>`).join('');say=ws[0].k}
+    else{h+=ws.map(w=>`<span><b class="ko sm">${esc(w.k)}</b> ${esc(w.j)}</span>`).join('');say=ws.map(w=>w.k).join(' ')}}
+  if(!ws.length&&!nm)h+=`<span>${r[1]?'助詞・語尾だけの部分だよ':'辞典に載っていない語だよ'}</span>`;
+  if(r[1])h+=`<span class="fx">${esc(r[1])}</span>`;
+  const aw=alt.map(x=>BYID[x]).filter(Boolean);if(aw.length)h+=`<span class="mute">別の読み方もありえる：${aw.map(w=>esc(w.k)+'（'+esc(w.j)+'）').join('、')}</span>`;
+  let g=$('#gloss');if(!g){g=document.createElement('div');g.id='gloss';g.className='gloss pn';document.body.append(g)}
+  g.innerHTML=`<div class="gl-b">${h}</div><button class="gl-s" data-say="${esc(say)}" aria-label="読み上げ">${ic('spk','#eceaff').replace('<svg','<svg style="width:18px;height:18px"')}</button><button class="gl-x" data-glx aria-label="閉じる">×</button>`;
+  g.classList.add('on');document.body.classList.add('glon');SFX.tap();if(say)speak(say);
+}
+
 /* バトル */
 let B=null;
 const bare=j=>j.replace(/（.*?）/g,'').trim();
@@ -876,6 +937,7 @@ function go(v){
   scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
+  {const gl=$('#gloss');if(gl&&gl.classList.contains('on')&&!e.target.closest('#gloss')&&!e.target.closest('.tk')){gl.classList.remove('on');document.body.classList.remove('glon')}}
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.go){SFX.tap();return go(t.dataset.go)}
   if(t.dataset.say)return speak(t.dataset.say);
@@ -883,6 +945,8 @@ document.addEventListener('click',e=>{
   if(t.id==='pvJoin')return pvJoin($('#pvCode').value.trim());
   if(t.dataset.pv)return pvAnswer(t.dataset.pv);
   if(t.id==='pvQuit'||t.id==='pvAgain'){pvReset();return pvpView()}
+  if(t.dataset.ak!==undefined)return showGloss(t.dataset.ak,t.dataset.key,t.dataset.ti);
+  if(t.hasAttribute('data-glx')){$('#gloss').classList.remove('on');document.body.classList.remove('glon');return}
   if(t.dataset.wear)return wearItem(t.dataset.wear);
   if(t.hasAttribute('data-close')){closeModal();return}
   if(t.id==='gacha')return gacha();
@@ -912,8 +976,8 @@ async function loadLv(l,show){
   LVC[l]=arr.length;LOADED[l]=true;
 }
 (async()=>{
-  try{await loadLv(S.course,true);$('#ld').remove();go('home');initCloud();
-    for(const l of[1,2,3])if(!LOADED[l]){await loadLv(l,false);if($('#v-home').classList.contains('on'))home()}
+  try{loadGram();await loadLv(S.course===4?1:S.course,true);$('#ld').remove();go('home');initCloud();
+    for(const l of[1,2,3,0])if(!LOADED[l]){await loadLv(l,false);if($('#v-home').classList.contains('on'))home()}
   }catch(e){$('#ldp').textContent='単語データを読み込めませんでした。開き直してみてね。'}
 })();
 }
