@@ -1,12 +1,12 @@
 {
- "name": "ドパハン",
- "short_name": "ドパハン",
+ "name": "말꾸",
+ "short_name": "말꾸",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#0e1027",
- "theme_color": "#0e1027",
+ "background_color": "#e8eef5",
+ "theme_color": "#e8eef5",
  "icons": [
   {
    "src": "icon-192.png",
