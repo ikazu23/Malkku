@@ -110,7 +110,7 @@ header h1{margin:0;font-size:30px;line-height:1.2}
       <div class="course" id="course"></div>
       <div class="row3"><div><b id="sDue">0</b><span>復習</span></div><div><b id="sNew">0</b><span>今日の新規</span></div><div><b id="sKnown">0</b><span>定着</span></div></div>
       <button class="b1 go" data-go="learn"><span id="goTxt">はじめる</span></button>
-      <div class="two"><button class="b2" data-go="learn" data-lmset="flip">おかわり学習</button><button class="b2" data-go="learn" data-lmset="type">打って覚える</button></div>
+      <div class="two"><button class="b2" data-go="learn" data-lmset="flip">めくって覚える</button><button class="b2" data-go="learn" data-lmset="type">打って覚える</button></div>
     </div>
     <div class="tk-stub"><span class="en">No.</span><b id="tkNo">001</b><span class="vt" id="tkDest">明洞ゆき</span><span id="tkStamp"></span></div>
   </div>
@@ -1514,7 +1514,7 @@ body[data-t="night"] .hints button{color:#4d5360;border-color:#8d95a3}
 @keyframes fall{from{transform:translate(12px,34px) rotate(18deg);opacity:1}to{transform:translate(50px,220px) rotate(40deg);opacity:0}}
 .lt-tk.torn .lt-main{border-radius:8px;clip-path:polygon(0 0,100% 0,98% 8%,100% 16%,98% 25%,100% 33%,98% 42%,100% 50%,98% 58%,100% 67%,98% 75%,100% 83%,98% 92%,100% 100%,0 100%)}
 .tk-bonus{display:none}.tk-bonus:not(:empty){display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--ort);background:rgba(217,138,78,.1);border-radius:6px;padding:4px 10px}
-.tk-bonus span{color:var(--pm)}
+.tk-bonus span{color:var(--pm);white-space:nowrap;flex:none}.tk-bonus b{font-weight:500!important}
 /* route */
 .route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;padding:12px 16px;border:0;width:100%;text-align:left;min-height:0;border-radius:6px}
 .route>span:not(.rt-line):not(.rt-left){display:flex;flex-direction:column;line-height:1.25}
