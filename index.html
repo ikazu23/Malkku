@@ -381,8 +381,7 @@ new ResizeObserver(buildCity).observe($('#scene'));requestAnimationFrame(loop);
 let voice=null;const pickVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 const webSpeak=t=>{try{if(!voice)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.voice=voice;u.rate=.9;speechSynthesis.speak(u);return true}catch(e){return false}};
-let TTS=null,ttsOff=false;
-(async()=>{try{TTS=await claude.use('tts')}catch(e){TTS=null}})();
+let TTS=null,ttsOff=true;
 const speak=t=>{if(!t)return;if(window.DopaApp){try{DopaApp.speak(t);return}catch(e){}}if(TTS&&!ttsOff){TTS.speak(t,{language:'ko',rate:.9}).catch(e=>{if(e&&e.code==='not_granted')ttsOff=true;if(!e||e.code!=='busy')webSpeak(t)})}else webSpeak(t)};
 let AC=null;
 function snd(notes,len=.09,vol=.06,type='sine'){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*len;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(0,t+len*.9);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)})}catch(e){}}
