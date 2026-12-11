@@ -1,4 +1,4 @@
-const C='dopahan-v15';
+const C='dopahan-v16';
 const CORE=['./','index.html','manifest.webmanifest','fonts/malkku.css','peerjs.min.js','icon-192.png','icon-512.png','data/lv1.json','data/lv2.json','data/gram.json','data/ana1.json','data/anag.json','data/sup.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
