@@ -558,7 +558,7 @@ function learn(anim){
   v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag${isNew?'':' rv'}">${isNew?'NEW':'復習'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko${w.k.length>6?' s':w.k.length>4?' m':''}">${esc(w.k)}</div><button class="spk" data-say="${esc(w.k)}" aria-label="読み上げ">${ic('spk','#eceaff').replace('<svg','<svg style="width:22px;height:22px"')}</button>
-   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.pr?`<span>発音 <b class="ko">[${esc(w.pr)}]</b></span>`:''}${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>${w.e?`<div class="ex">${exHTML(w.e,w.lv,w.id)}</div>`:''}`:`<p class="mute">意味を思い出したら、カードをタップ<br><small>左右スワイプで「わからない／覚えた」</small></p>`}
+   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${SUP[w.id]?`<p class="mo sup"><span>補足</span>${esc(SUP[w.id])}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.pr?`<span>発音 <b class="ko">[${esc(w.pr)}]</b></span>`:''}${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>${w.e?`<div class="ex">${exHTML(w.e,w.lv,w.id)}</div>`:''}`:`<p class="mute">意味を思い出したら、カードをタップ<br><small>左右スワイプで「わからない／覚えた」</small></p>`}
   </div><div class="gap"></div>
   ${!shown?`<button class="b1" id="show">めくる</button>`:isNew?`<div class="rate"><button class="r0" data-r="0">わからない<small>すぐまた出る</small></button><button class="r2" data-r="2">覚えた<small>明日</small></button></div>`:
   `<div class="rate"><button class="r0" data-r="0">もう一回<small>10分</small></button><button class="r1" data-r="1">むずい<small>${fmt(next(w.id,1))}</small></button><button class="r2" data-r="2">OK<small>${fmt(next(w.id,2))}</small></button><button class="r3" data-r="3">楽勝<small>${fmt(next(w.id,3))}</small></button></div>`}`;
@@ -581,7 +581,7 @@ function oCard(v,w,isNew,anim,st,nx){
   v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW ':''}${esc(w.kind)}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko s">${esc(w.k)}</div>
-   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}${w.rule?`<div class="rule">${esc(w.rule)}</div>`:''}${w.ex.map((e,n)=>e?`<div class="ex">${exHTML(e,'g',w.id+'_'+n)}</div>`:'').join('')}`:`<p class="mute">意味を思い出してからめくってね</p>`}
+   ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${SUP[w.id]?`<p class="mo sup"><span>補足</span>${esc(SUP[w.id])}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}${w.rule?`<div class="rule">${esc(w.rule)}</div>`:''}${w.ex.map((e,n)=>e?`<div class="ex">${exHTML(e,'g',w.id+'_'+n)}</div>`:'').join('')}`:`<p class="mute">意味を思い出してからめくってね</p>`}
   </div><div class="gap"></div>
   ${!shown?`<button class="b1" id="show">めくる</button>`:rateBtns(w,isNew)}`;
 }
@@ -724,7 +724,7 @@ function typeCard(v,w,isNew,anim,st,nx){
   if(!T||T.id!==w.id)T={id:w.id,ans,hints:0,rev:new Set(),cho:false,t0:Date.now(),done:false,best:0,ghost:isNew};
   v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
   <div class="pn card tcard${anim?' in':''}" id="card"><span class="tag${isNew?'':' rv'}">${isNew?'NEW なぞり打ち':'打って思い出す'}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
-   <div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>
+   <div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${SUP[w.id]?`<p class="mo sup"><span>補足</span>${esc(SUP[w.id])}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}<div class="meta"><span>${esc(w.p)}</span>${w.h?`<span>漢字 <b>${esc(w.h)}</b></span>`:''}</div>
    <div class="slots" id="slots"></div>
    <input id="tin" class="tin ko" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに韓国語で入力">
    <div class="hints" id="hints">${isNew?'':`<button data-h="cho">初声</button><button data-h="one">1文字</button>`}<button data-h="say">${ic('spk').replace('<svg','<svg style="width:14px;height:14px"')}聞く</button>${isNew?'':`<button data-h="give">降参</button>`}</div>
@@ -1110,7 +1110,7 @@ let GLT=null;
 function showGloss(ak,key,ti){
   const a=ANA[ak]&&ANA[ak][key];if(!a)return;const r=a[+ti];if(!r)return;
   const ids=r[0]?r[0].split(','):[],alt=r[2]?r[2].split(','):[];let h='',say='';
-  const one=w=>`<b class="ko">${esc(w.k)}</b><span>${esc(w.j)}</span><span class="mute">${esc(w.p)}・${LVN[w.lv]||'辞典'}${S.cards[w.id]?'・学習済み':''}</span>`;
+  const one=w=>`<b class="ko">${esc(w.k)}</b><span>${esc(w.j)}${SUP[w.id]?`<small class="gsup">　補足：${esc(SUP[w.id])}</small>`:''}</span><span class="mute">${esc(w.p)}・${LVN[w.lv]||'辞典'}${S.cards[w.id]?'・学習済み':''}</span>`;
   const ws=ids.filter(x=>x[0]!=='#').map(x=>BYID[x]).filter(Boolean),nm=ids.find(x=>x[0]==='#');
   if(nm){const n=nm.slice(1);h+=SURN[n]?`<b class="ko">${esc(n)}</b><span>名字（${SURN[n]}）。「${esc(n)} 부장」＝${SURN[n]}部長、のように使うよ</span>`:`<b class="ko">${esc(n)}</b><span>人の名前（${NAMES[n]||''}）。辞典の例文によく出てくるよ</span>`;say=n}
   if(ws.length===1){h+=one(ws[0]);say=ws[0].k}
@@ -1227,6 +1227,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.daily){S.daily=+t.dataset.daily;save();return sets()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const a=$('#ans');if(!a||B.locked)return;const g=norm(a.value);if(g)answer(g===norm(B.w.k),'')});
+let SUP={};fetch('data/sup.json').then(r=>r.ok?r.json():{}).then(j=>{SUP=j||{}}).catch(()=>{});
 async function loadLv(l,show){
   const r=await fetch('data/lv'+l+'.json');const tot=+r.headers.get('content-length')||[0,600e3,1.9e6,7.7e6][l];
   const rd=r.body.getReader();const ch=[];let got=0;
@@ -1598,6 +1599,8 @@ body.fever #v-learn::before{content:"FEVER ×2";display:block;text-align:center;
 .mitem svg{width:30px;height:30px;background:var(--cream);border-radius:4px;box-shadow:0 0 0 1px var(--hair)}
 .mitem.got{color:var(--ort)}
 .mo{margin:2px 0 0;font-size:13px;color:var(--pm);line-height:1.6}.mo span{font-size:11px;letter-spacing:.12em;color:var(--ort);margin-right:8px}
+.mo.sup span{color:#5b8a6a}
+.gsup{font-size:12px;color:#5b8a6a}
 /* story */
 .story{margin:6px 0 10px;padding:8px 0 4px;border-top:1px dashed #cdbfa8;border-bottom:1px dashed #cdbfa8}
 .st-h{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--ort);margin:0 0 4px!important;line-height:1.6}
