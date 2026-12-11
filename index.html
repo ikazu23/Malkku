@@ -456,9 +456,12 @@ const STN=[['明洞','명동','칼국수','カルグクス','명동 도착! 칼�
 ['望遠','망원','꽈배기','クァベギ','망원 도착! 시장에서 간식을 샀어.','望遠に到着！市場でおやつを買った。']];
 const PER=30;
 const learnedN=()=>Object.keys(S.cards).length;
+function giveStation(i,show){const it=ITEMS.find(x=>x.st===i);if(!it||S.items[it.id])return;S.items[it.id]=1;save();if(show)setTimeout(()=>showDrop(it,false,STN[i][0]+'の限定アイテム'),2500)}
 function checkArrive(){
-  const r=Math.floor(learnedN()/PER);if(S.arrived===undefined){S.arrived=r;save();return}
-  if(r>S.arrived){S.arrived++;save();const st=STN[(S.arrived-1)%STN.length];setTimeout(()=>slam(`${st[0]}<br>到着`,`${st[3]}のシールと、絵はがきが届いた`,1800),400)}
+  const r=Math.floor(learnedN()/PER);if(S.arrived===undefined){S.arrived=r;save()}
+  for(let i=0;i<Math.min(S.arrived,STN.length);i++)giveStation(i,false);
+  if(S.arrived===r)return;
+  if(r>S.arrived){S.arrived++;save();const st=STN[(S.arrived-1)%STN.length];setTimeout(()=>slam(`${st[0]}<br>到着`,`${st[3]}のシールと、限定アイテムが届いた`,1800),400);if(S.arrived<=STN.length)giveStation(S.arrived-1,true)}
 }
 const BONUS=[['type2','打って覚えるのXPが2倍'],['xp','すべてのXPが1.5倍'],['kake','星のかけら +15'],['rare','着せ替えのレアが出やすい'],['fever','FEVERが7連続で始まる'],['free','ガチャが1回無料']];
 const bonus=()=>S.bonus&&S.bonus.day===today()?S.bonus.k:null;
@@ -513,7 +516,7 @@ const STORY=[
 ['별 조각은 아직 더 있을 거야. 여행은 아직 끝나지 않았어.','星のかけらはまだあるはず。旅はまだ終わらない。','내일도 모레도 같이 걷자. 너랑 함께라서 좋아.','明日も、あさっても、いっしょに歩こう。きみといっしょでうれしい。']];
 function mapView(){
   const v=$('#v-map'),n=learnedN(),ar=S.arrived||0;
-  v.innerHTML=`<div class="pn mapc"><div class="mline">${STN.map((st,i)=>{const done=i<ar,cur=i===ar;return `<div class="mst${done?' done':''}${cur?' cur':''}"><span class="dot"></span><div class="mtx"><b>${st[0]} <span class="ko">${st[1]}</span></b>${done?`<span class="ko mpc">${st[4]}</span><span class="mja">${st[5]}</span><span class="mfood" style="--tp:${TAPES[i%3]}"><span class="ko">${st[2]}</span> ${st[3]}</span>`:cur?`<span class="mja">あと <b class="en">${(i+1)*PER-n}</b> 語で到着</span>`:`<span class="mja">${(i+1)*PER} 語</span>`}</div>${done?`<span class="rstamp sm ko" style="--r:${i%2?8:-10}deg">${st[1]}</span>`:''}</div>`}).join('')}</div></div>`;
+  v.innerHTML=`<div class="pn mapc"><div class="mline">${STN.map((st,i)=>{const done=i<ar,cur=i===ar;return `<div class="mst${done?' done':''}${cur?' cur':''}"><span class="dot"></span><div class="mtx"><b>${st[0]} <span class="ko">${st[1]}</span></b>${done?`<span class="ko mpc">${st[4]}</span><span class="mja">${st[5]}</span><span class="mfood" style="--tp:${TAPES[i%3]}"><span class="ko">${st[2]}</span> ${st[3]}</span>`:cur?`<span class="mja">あと <b class="en">${(i+1)*PER-n}</b> 語で到着</span>`:`<span class="mja">${(i+1)*PER} 語</span>`}${(()=>{const it=ITEMS.find(x=>x.st===i);if(!it)return '';const h=S.items[it.id];return `<span class="mitem${h?' got':''}">${h?itemSVG(it):''}<span>${h?'限定：'+esc(it.n):'限定アイテム：？？？'}</span></span>`})()}</div>${done?`<span class="rstamp sm ko" style="--r:${i%2?8:-10}deg">${st[1]}</span>`:''}</div>`}).join('')}</div></div>`;
 }
 
 /* ホーム */
@@ -773,8 +776,8 @@ function typeHint(h){
 }
 
 /* ごほうび：着せ替え・ドロップ・ガチャ・ミッション・宝箱 */
-const ICOL={'1':'#1b1437','2':'#ff6f9f','3':'#d1305f','4':'#6ff2c2','5':'#ffcf5c','6':'#3a4a9a','7':'#c9a8ff','8':'#ffffff','9':'#e03a3a','A':'#24242e','B':'#8a5cff','C':'#2fb07a'};
-const RAR={N:{n:'N',c:'#b8bce0',w:60,k:1},R:{n:'R',c:'#7fd8ff',w:28,k:3},SR:{n:'SR',c:'#ff6f9f',w:10,k:8},SSR:{n:'SSR',c:'#ffcf5c',w:2,k:20}};
+const ICOL={'1':'#1b1437','2':'#ff6f9f','3':'#d1305f','4':'#6ff2c2','5':'#ffcf5c','6':'#3a4a9a','7':'#c9a8ff','8':'#ffffff','9':'#e03a3a','A':'#24242e','B':'#8a5cff','C':'#2fb07a','D':'#a8653a','E':'#8fd3ff','F':'#f2a03d','G':'#f3e3c3'};
+const RAR={N:{n:'N',c:'#b8bce0',w:60,k:1},R:{n:'R',c:'#7fd8ff',w:28,k:3},SR:{n:'SR',c:'#ff6f9f',w:10,k:8},SSR:{n:'SSR',c:'#ffcf5c',w:2,k:20},LTD:{n:'限定',c:'#d98a4e',w:0,k:10}};
 const ITEMS=[
 {id:'ribbon',n:'リボン',s:'head',r:'N',o:[6,6],m:["222..222","22333322","222..222"]},
 {id:'sprout',n:'若葉',s:'head',r:'N',o:[7,3],m:["CC..CC",".CCCC.","..CC..","..CC.."]},
@@ -789,7 +792,33 @@ const ITEMS=[
 {id:'cape',n:'マント',s:'back',r:'SR',o:[3,11],m:["..1111111111..",".199999999991.",".199999999991.","19999999999991","19999999999991","11111111111111"]},
 {id:'gat',n:'갓（カッ）',s:'head',r:'SR',o:[4,3],m:["....1111....","....1AA1....","....1AA1....","....1AA1....","111111111111"]},
 {id:'crown',n:'王冠',s:'head',r:'SSR',o:[6,4],m:["5..55..5","55.55.55","55555555","55955955"]},
-{id:'wings',n:'天使の羽',s:'back',r:'SSR',o:[0,7],m:[".88..............88.","8888............8888","88888..........88888","88888..........88888",".8888..........8888.","..888..........888.."]}
+{id:'wings',n:'天使の羽',s:'back',r:'SSR',o:[0,7],m:[".88..............88.","8888............8888","88888..........88888","88888..........88888",".8888..........8888.","..888..........888.."]},
+{id:'starpin',n:'ほしピン',s:'head',r:'N',o:[11,6],m:[".5.","555",".5."]},
+{id:'hachimaki',n:'はちまき',s:'head',r:'N',o:[5,9],m:["9999999999"]},
+{id:'bib',n:'スタイ',s:'neck',r:'N',o:[7,15],m:["888888",".8228.","..88.."]},
+{id:'clover',n:'クローバー',s:'head',r:'N',o:[10,5],m:["CC.","CCC",".C."]},
+{id:'usamimi',n:'うさ耳',s:'head',r:'R',o:[6,3],m:[".88..88.",".88..88.",".28..82.",".28..82.",".88..88."]},
+{id:'headphone',n:'ヘッドホン',s:'head',r:'R',o:[5,6],m:["..111111..",".1......1.","1........1","66......66","66......66"]},
+{id:'flowercrown',n:'花かんむり',s:'head',r:'R',o:[6,7],m:["2.5..5.2","CCCCCCCC"]},
+{id:'necktie',n:'ネクタイ',s:'neck',r:'R',o:[9,15],m:["66","66",".6"]},
+{id:'umbrella',n:'かさ',s:'back',r:'R',o:[11,2],m:["..2222..",".222222.","22222222","....1...","....1...","....1...","....1...","...11..."]},
+{id:'tiara',n:'ティアラ',s:'head',r:'SR',o:[6,6],m:["..5..5..",".585585.","55555555"]},
+{id:'halo',n:'天使の輪',s:'head',r:'SR',o:[6,2],m:[".555555.","5......5",".555555."]},
+{id:'broom',n:'ほうき',s:'back',r:'SR',o:[0,13],m:["DDDDDDDDDDDDDDD555","...............555","..............55.."]},
+{id:'aurora',n:'オーロラの羽',s:'back',r:'SSR',o:[0,7],m:[".77..............77.","7EE7............7EE7","7E447..........744E7","7E447..........744E7",".7447..........7447.","..777..........777.."]},
+{id:'galaxy',n:'銀河のかんむり',s:'head',r:'SSR',o:[5,5],m:["5...77...5","55.7887.55","5B7B88B7B5","BBBBBBBBBB"]},
+{id:'shopper',n:'ショッパー',s:'back',r:'LTD',st:0,o:[14,10],m:[".11.","1..1","2222","2552","2222","2222"]},
+{id:'cap',n:'キャップ',s:'head',r:'LTD',st:1,o:[6,6],m:["..6666....",".666666...","6666666666"]},
+{id:'dongscarf',n:'ドット柄スカーフ',s:'neck',r:'LTD',st:2,o:[6,15],m:["25252525","......52"]},
+{id:'norigae',n:'노리개（ノリゲ）',s:'neck',r:'LTD',st:3,o:[9,15],m:["55","22","22",".2"]},
+{id:'burger',n:'バーガーのかぶりもの',s:'head',r:'LTD',st:4,o:[6,4],m:["..FFFF..",".FFFFFF.","CCCCCCCC","DDDDDDDD"]},
+{id:'sakurapin',n:'桜ピン',s:'head',r:'LTD',st:5,o:[11,6],m:[".2.","282",".2."]},
+{id:'balloon',n:'ふうせん',s:'back',r:'LTD',st:6,o:[13,0],m:[".22.","2222","2222",".22.","..1.","..1.","..1.","..1.","..1."]},
+{id:'goldchain',n:'ゴールドネックレス',s:'neck',r:'LTD',st:7,o:[7,15],m:["5....5",".5555."]},
+{id:'gradcap',n:'卒業帽',s:'head',r:'LTD',st:8,o:[5,5],m:["....AA....","AAAAAAAAAA","...AAAA..5","...AAAA..5"]},
+{id:'jokduri',n:'족두리（チョクトゥリ）',s:'head',r:'LTD',st:9,o:[8,5],m:["..5..",".1B1.","1B9B1"]},
+{id:'apron',n:'カフェエプロン',s:'neck',r:'LTD',st:10,o:[7,14],m:["D....D","DDDDDD","DD8DDD"]},
+{id:'ecobag',n:'ねぎのエコバッグ',s:'back',r:'LTD',st:11,o:[15,6],m:["...CC","..CC.","..8..",".8...","11111","1GGG1","1G2G1","11111"]}
 ];
 const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 function wear(g,eq,phase){
@@ -799,7 +828,7 @@ function wear(g,eq,phase){
 const itemSVG=it=>{const g=Array.from({length:20},()=>Array(20).fill('.'));const put=(m,ox,oy)=>m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')g[y+oy][x+ox]=c}));const e={[it.s]:it.id};wear(g,e,'back');put(CHIBI,2,3);wear(g,e,'x');const dim={};for(const c of 'owlbskpyc')dim[c]='#2c3066';return spr(g.map(r=>r.join('')),Object.assign(dim,ICOL))};
 function rollRarity(boost){const t=Object.entries(RAR).map(([k,v])=>[k,boost&&k==='N'?0:v.w]);let x=Math.random()*t.reduce((a,b)=>a+b[1],0);for(const[k,w]of t){if((x-=w)<0)return k}return 'N'}
 function giveItem(boost,why){boost=boost||bonus()==='rare';
-  const r=rollRarity(boost),pool=ITEMS.filter(i=>i.r===r),it=pool[Math.random()*pool.length|0];
+  const r=rollRarity(boost),pool=ITEMS.filter(i=>i.r===r&&i.st===undefined),it=pool[Math.random()*pool.length|0];
   const dup=!!S.items[it.id];if(dup)S.kake+=RAR[r].k;else S.items[it.id]=1;save();
   showDrop(it,dup,why);
 }
@@ -847,8 +876,11 @@ function closet(){
   $('#v-closet').innerHTML=`<h2>クローゼット</h2>
   <div class="pn cl-top"><div class="cl-pet">${petSVG(st)}</div><div><p>${own}/${ITEMS.length} 集めた</p><p class="kk">${ic('star','#ffcf5c').replace('<svg','<svg style="width:14px;height:14px"')} 星のかけら ${S.kake}</p><button class="b1" id="gacha">ガチャ（30かけら）</button></div></div>
   ${stageOf(PX())?'':'<p class="mute">たまごの間は着られないよ。かえったら着てね。</p>'}
-  <div class="cl-grid">${ITEMS.map(i=>{const h=S.items[i.id],on=S.eq[i.s]===i.id;return `<button class="cl-it ${h?'':'lock'} ${on?'on':''}" ${h?`data-wear="${i.id}"`:''}><span class="rr" style="color:${RAR[i.r].c}">${i.r}</span>${h?itemSVG(i):'<span class="q">?</span>'}<span>${h?esc(i.n):'？？？'}</span></button>`}).join('')}</div>
-  <p class="mute">アイテムは正解したときにたまに落ちるよ。宝箱とガチャでも手に入る。</p>`;
+  <div class="cl-grid">${ITEMS.filter(i=>i.st===undefined).sort((a,b)=>'N R SR SSR'.split(' ').indexOf(a.r)-'N R SR SSR'.split(' ').indexOf(b.r)).map(i=>{const h=S.items[i.id],on=S.eq[i.s]===i.id;return `<button class="cl-it ${h?'':'lock'} ${on?'on':''}" ${h?`data-wear="${i.id}"`:''}><span class="rr" style="color:${RAR[i.r].c}">${i.r}</span>${h?itemSVG(i):'<span class="q">?</span>'}<span>${h?esc(i.n):'？？？'}</span></button>`}).join('')}</div>
+  <p class="mute">アイテムは正解したときにたまに落ちるよ。宝箱とガチャでも手に入る。</p>
+  <h3 class="cl-h"><span class="en">SEOUL LIMITED</span>駅の限定アイテム</h3>
+  <div class="cl-grid">${ITEMS.filter(i=>i.st!==undefined).map(i=>{const h=S.items[i.id],on=S.eq[i.s]===i.id,sn=STN[i.st];return `<button class="cl-it ltd ${h?'':'lock'} ${on?'on':''}" ${h?`data-wear="${i.id}"`:''}><span class="rr" style="color:${RAR.LTD.c}">${sn[0]}</span>${h?itemSVG(i):'<span class="q">?</span>'}<span>${h?esc(i.n):sn[0]+'で手に入る'}</span></button>`}).join('')}</div>
+  <p class="mute">単語を覚えてソウルの駅に着くと、その駅だけのアイテムがもらえるよ。</p>`;
 }
 function wearItem(id){const it=IT[id];if(!it)return;S.eq[it.s]=S.eq[it.s]===id?null:id;save();SFX.good();closeModal();if($('#v-closet').classList.contains('on'))closet();if($('#v-home').classList.contains('on'))home()}
 /* ミッション */
@@ -1557,6 +1589,14 @@ body.fever #v-learn::before{content:"FEVER ×2";display:block;text-align:center;
 /* slamの下の一言は、紙のピルをやめて静かな文字に */
 .slam{background:rgba(24,22,36,.45)!important}
 .slam p{background:none!important;box-shadow:none!important;color:#fff!important;font-size:15px!important;letter-spacing:.12em;text-shadow:0 1px 8px rgba(0,0,0,.45);padding:0!important}
+
+.cl-h{margin:26px 0 10px;display:flex;flex-direction:column;gap:2px;font-size:16px;font-weight:500}
+.cl-h .en{font-size:11px;letter-spacing:.28em;color:var(--ort)}
+.cl-it.ltd .rr{font-size:12px;letter-spacing:.06em}
+.cl-it.ltd.lock span:last-child{font-size:11px;opacity:.7}
+.mitem{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--pm)}
+.mitem svg{width:30px;height:30px;background:var(--cream);border-radius:4px;box-shadow:0 0 0 1px var(--hair)}
+.mitem.got{color:var(--ort)}
 /* story */
 .story{margin:6px 0 10px;padding:8px 0 4px;border-top:1px dashed #cdbfa8;border-bottom:1px dashed #cdbfa8}
 .st-h{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--ort);margin:0 0 4px!important;line-height:1.6}
