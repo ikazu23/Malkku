@@ -1084,7 +1084,7 @@ function pvDraw(){
 }
 
 /* 例文の単語タップ（形態素解析済みデータ） */
-const NAMES={'지수':'ジス','승규':'スンギュ','민준':'ミンジュン','유민':'ユミン'};
+const NAMES={'지수':'ジス','승규':'スンギュ','민준':'ミンジュン','유민':'ユミン'};const SURN={'김':'キム','박':'パク','정':'チョン','양':'ヤン','이':'イ','최':'チェ'};
 const ANA={},ANAP={};
 function loadAna(k){if(ANA[k])return Promise.resolve(ANA[k]);if(!ANAP[k])ANAP[k]=fetch('data/ana'+k+'.json').then(r=>r.json()).then(j=>ANA[k]=j).catch(()=>{delete ANAP[k];return null});return ANAP[k]}
 let EXN=0;
@@ -1112,7 +1112,7 @@ function showGloss(ak,key,ti){
   const ids=r[0]?r[0].split(','):[],alt=r[2]?r[2].split(','):[];let h='',say='';
   const one=w=>`<b class="ko">${esc(w.k)}</b><span>${esc(w.j)}</span><span class="mute">${esc(w.p)}・${LVN[w.lv]||'辞典'}${S.cards[w.id]?'・学習済み':''}</span>`;
   const ws=ids.filter(x=>x[0]!=='#').map(x=>BYID[x]).filter(Boolean),nm=ids.find(x=>x[0]==='#');
-  if(nm){const n=nm.slice(1);h+=`<b class="ko">${esc(n)}</b><span>人の名前（${NAMES[n]||''}）。辞典の例文によく出てくるよ</span>`;say=n}
+  if(nm){const n=nm.slice(1);h+=SURN[n]?`<b class="ko">${esc(n)}</b><span>名字（${SURN[n]}）。「${esc(n)} 부장」＝${SURN[n]}部長、のように使うよ</span>`:`<b class="ko">${esc(n)}</b><span>人の名前（${NAMES[n]||''}）。辞典の例文によく出てくるよ</span>`;say=n}
   if(ws.length===1){h+=one(ws[0]);say=ws[0].k}
   else if(ws.length>1){const same=ws.every(w=>w.k===ws[0].k);
     if(same){h+=`<b class="ko">${esc(ws[0].k)}</b><span class="mute">同じつづりの単語がいくつかあるよ（文に合うほうを選んでね）</span>`+ws.map((w,i)=>`<span>${'①②③'[i]} ${esc(w.j)}<span class="mute">（${esc(w.p)}・${LVN[w.lv]||'辞典'}）</span></span>`).join('');say=ws[0].k}
