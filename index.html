@@ -579,7 +579,7 @@ function gCard(v,w,isNew,anim,st,nx){
 }
 function oCard(v,w,isNew,anim,st,nx){
   v.innerHTML=`<div class="hud"><div class="mini" id="mini">${petSVG(st)}</div><div class="seg">${segHTML(nx?(PX()-STAGES[st].x)/(nx.x-STAGES[st].x):1)}</div><span class="cnt">${qi+1}/${Q.length}</span></div>
-  <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW ':''}${esc(w.kind)}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
+  <div class="pn card${anim?' in':''}" id="card"><span class="tag gt">${isNew?'NEW ':''}${w.gl?LVN[w.gl]+'・':''}${esc(w.kind)}</span>${run>=2?`<span class="run">${run}連続</span>`:''}
    <div class="word ko s">${esc(w.k)}</div>
    ${shown?`<div class="mean">${esc(w.j)}</div>${w.jd?`<p class="jd">${esc(w.jd)}</p>`:''}${SUP[w.id]?`<p class="mo sup"><span>補足</span>${esc(SUP[w.id])}</p>`:''}${w.mo?`<p class="mo"><span>ほかの意味</span>${esc(w.mo)}</p>`:''}${w.rule?`<div class="rule">${esc(w.rule)}</div>`:''}${w.ex.map((e,n)=>e?`<div class="ex">${exHTML(e,'g',w.id+'_'+n)}</div>`:'').join('')}`:`<p class="mute">意味を思い出してからめくってね</p>`}
   </div><div class="gap"></div>
@@ -687,7 +687,7 @@ const GR=[
 ['lsu','lsu','-(으)ㄹ 수 있어요','〜できる','パッチム無し→ㄹ 수 있어요、パッチム有り→을 수 있어요（할 수 있어요、읽을 수 있어요）。','V']
 ].map(([key,f,k,j,rule,vo,ty])=>({id:'g:'+key,g:true,key,f,k,j,rule,vo:vo==='V',ty:ty||'',lv:4}));
 const FN=Object.fromEntries(GR.filter(g=>!g.ty).map(g=>[g.f,g.j.split('（')[0]]));
-async function loadGram(){try{const a=await(await fetch('data/gram.json')).json();for(const[id,k,kind,j,jd,rule,e1,e2]of a){if(BYID[id])continue;const g={id,g:true,off:true,k,kind,j,jd,rule,ex:[e1,e2],lv:4};BYID[id]=g;GR.push(g)}LVC[4]=GR.length;if($('#v-home').classList.contains('on'))home()}catch(e){}}
+async function loadGram(){try{const a=await(await fetch('data/gram.json')).json();for(const[id,k,kind,j,jd,rule,e1,e2,gl]of a){if(BYID[id])continue;const g={id,g:true,off:true,k,kind,j,jd,rule,ex:[e1,e2],lv:4,gl:gl||0};BYID[id]=g;GR.push(g)}LVC[4]=GR.length;if($('#v-home').classList.contains('on'))home()}catch(e){}}
 const known=g=>!!S.cards[g.id];
 const typeOK=t=>t==='r'||GR.some(g=>g.ty===t&&known(g));
 function gExamples(g){
