@@ -111,7 +111,7 @@ header h1{margin:0;font-size:30px;line-height:1.2}
       <div class="row3"><div><b id="sDue">0</b><span>復習</span></div><div><b id="sNew">0</b><span>今日の新規</span></div><div><b id="sKnown">0</b><span>定着</span></div></div>
       <button class="b1 go" data-go="learn"><span id="goTxt">はじめる</span></button>
       <div class="two"><button class="b2" data-go="learn" data-lmset="flip">めくって覚える</button><button class="b2" data-go="learn" data-lmset="type">打って覚える</button></div>
-      <button class="b2 sgb" data-go="star"><span class="ko">별똥별 단어</span> ✦ 流れ星で当てる</button>
+      <button class="b2 sgb" data-go="star"><span class="ko">별똥별 단어</span><span>流れ星ゲーム</span></button>
     </div>
     <div class="tk-stub"><span class="en">No.</span><b id="tkNo">001</b><span class="vt" id="tkDest">明洞ゆき</span><span id="tkStamp"></span></div>
   </div>
@@ -184,6 +184,7 @@ header h1{margin:0;font-size:30px;line-height:1.2}
 </style>
 <section class="view" id="v-learn"></section>
 <section class="view" id="v-star"></section>
+<section class="view" id="v-sky"></section>
 
 <style>
 .mode{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:12px}
@@ -1201,7 +1202,7 @@ function go(v){
   document.body.dataset.v=v;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
-  if(v==='home'){home();buildCity()}if(v==='learn')startLearn();if(v==='star')starView();if(v==='battle')startBattle();if(v==='dex')dex();if(v==='set')sets();if(v==='closet')closet();if(v==='pvp')pvpView();if(v==='letters')lettersView();if(v==='map')mapView();if(v==='home'){setTimeout(lottery,500);checkArrive()}header();
+  if(v==='home'){home();buildCity()}if(v==='learn')startLearn();if(v==='star')starView();if(v==='sky')skyView();if(v==='battle')startBattle();if(v==='dex')dex();if(v==='set')sets();if(v==='closet')closet();if(v==='pvp')pvpView();if(v==='letters')lettersView();if(v==='map')mapView();if(v==='home'){setTimeout(lottery,500);checkArrive()}header();
   scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
@@ -1209,6 +1210,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.go){if(t.dataset.lmset){S.lmode=t.dataset.lmset;save()}if(t.classList.contains('go')&&t.closest('#ticket')){S.punch=today();save();SFX.stamp();buzz(25);const tk=$('#ticket');tk.classList.remove('jolt');void tk.offsetWidth;tk.classList.add('jolt');return setTimeout(()=>go(t.dataset.go),380)}SFX.tap();return go(t.dataset.go)}
   if(t.dataset.say)return speak(t.dataset.say);
+  if(t.dataset.sky!==undefined){SFX.tap();return skyDetail(+t.dataset.sky)}
   if(t.id==='pvHost')return pvHost();
   if(t.id==='pvJoin')return pvJoin($('#pvCode').value.trim());
   if(t.dataset.pv)return pvAnswer(t.dataset.pv);
@@ -1334,6 +1336,20 @@ const CSS=`
 .sgx .bt2{color:#b9c3e6;font-size:15px;padding:8px 16px;cursor:pointer}
 .sgx .cd{font-family:'Cormorant Garamond',Georgia,serif;font-size:110px;color:#ffe3a3;text-shadow:0 0 30px rgba(255,210,122,.6)}
 body.sgplay nav{display:none}
+#v-star .sgd{position:relative;overflow:hidden;min-height:56px;border:none;background:linear-gradient(100deg,#1c2350,#3a2f5c);color:#ffe3a3;display:flex;flex-direction:column;gap:2px;font-size:13px}
+#v-star .sgd .ko{font-family:'Gowun Batang',serif;font-size:18px;color:#fffaf0}
+#v-star .sgd::before,#v-star .sgd::after{content:"✦";position:absolute;color:#fff;font-size:10px;opacity:.7;animation:sgbtw 2.4s ease-in-out infinite}#v-star .sgd::before{left:16px;top:10px}#v-star .sgd::after{right:20px;bottom:10px;font-size:12px;animation-delay:1.2s}
+#v-sky .skyt{display:flex;justify-content:flex-start;align-items:flex-end;gap:10px;margin:4px 0 8px}#v-sky .skyt .en{font-size:12px;letter-spacing:.2em;color:var(--lbl)}#v-sky .skyt h2{margin:2px 0}
+#v-sky .skyn{display:grid;grid-template-columns:auto auto auto auto;gap:0 8px;align-items:baseline}#v-sky .skyn b{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:500}#v-sky .skyn small{font-size:14px}#v-sky .skyn span{font-size:12px;color:var(--mute);text-align:left}
+.skyg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.skyc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:10px 10px 12px;border-radius:12px;background:linear-gradient(180deg,#141a3a,#262b56);color:#fffaf0;text-align:left;border:1px solid rgba(255,255,255,.08)}
+.skyc svg{width:100%;height:auto;display:block}.skyc .nm,.skyc .pg{text-align:left}.skyc .nm{font-size:13px;color:#c9d2e3}.skyc .nm b{font-size:17px;font-weight:400;color:#fffaf0;margin-right:6px;font-family:'Gowun Batang',serif}
+.skyc .pg{font-size:12px;color:#9aa3cc}.skyc .cn{font-size:11px;color:#8d95c9;text-align:left;letter-spacing:.02em}.skyc.done{border-color:rgba(255,227,163,.5);box-shadow:0 0 18px rgba(255,227,163,.18)}.skyc.done .pg{color:#ffe3a3}
+.skyc .tw{animation:skytw 2.4s ease-in-out infinite}@keyframes skytw{50%{opacity:.45}}
+.skym .skyc.big{padding:8px;margin-bottom:8px}.skym h2 .ko{font-family:'Gowun Batang',serif}
+.skyl{display:flex;flex-direction:column;gap:2px;text-align:left;max-height:46vh;overflow:auto}
+.skyl .r{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.skyl .r .ko{font-family:'Gowun Batang',serif;font-size:18px}.skyl .r i{font-style:normal;font-size:12px;color:var(--mute)}.skyl .r.s0{opacity:.55}.skyl .r.s2 i{color:var(--ort,#b5602a)}
 body.sgplay .modal{z-index:80}
 .sgx .nt.boss .k{font-size:56px;color:#ffc2dc;text-shadow:0 0 12px rgba(255,110,170,.95),0 0 32px rgba(200,80,255,.7)}
 .sgx .nt.boss .bl{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:13px;letter-spacing:.35em;color:#ff9ec4;margin-bottom:2px}
@@ -1344,7 +1360,7 @@ body.sgplay .modal{z-index:80}
 @media (prefers-reduced-motion:reduce){.sgx .nt .k b{animation:none}}
 `;
 const st=document.createElement('style');st.id='stargame';st.textContent=CSS;document.head.append(st);
-if(typeof VT==='object')VT.star=['STAR','별똥별 단어'];
+if(typeof VT==='object'){VT.star=['STAR','별똥별 단어'];VT.sky=['CONSTELLATIONS','星座図鑑']}
 
 const TRAVEL=4.2,OPH=216,ROUND=60,MAXP=70;
 const short=w=>{const j=bare(w.j||'').split(/[・、,，;；]/)[0].trim();return j||w.j||''};
@@ -1373,6 +1389,12 @@ function choosePool(){
   if(bc&&bw(bc)>=1)bc.boss=true;
   return out;
 }
+const hashS=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rngS=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function dailyPool(){if(!LOADED[1])return null;const r=rngS(hashS('sg'+today())),now=Date.now();
+  const list=W.filter(w=>w.lv===1&&!w.g&&w.k&&w.j).slice(0,1200);for(let i=list.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  const out=[],ks=new Set();for(const w of list){if(out.length>=8)break;const m=short(w);if(ks.has(w.k)||out.some(o=>short(o.w)===m))continue;ks.add(w.k);const c=S.cards[w.id];out.push({w,kind:c?(c.due<=now?'due':'warm'):'new'})}
+  return out}
 function distractorBank(pool){
   const lvs=new Set(pool.map(p=>p.w.lv)),bank={};
   for(const l of lvs){const arr=W.filter(w=>w.lv===l&&!w.g&&w.j);bank[l]=shuf(arr).slice(0,500)}
@@ -1424,8 +1446,10 @@ function starView(){
   header();const v=$('#v-star');const sg=S.sg||{};
   v.innerHTML=`<div class="pn sgm"><div class="pv">${petSVG(stageOf(PX()))}</div><h2>별똥별 단어</h2>
   <p class="rk">流れ星の単語を、ビートに合わせて当てよう。<br>60秒・ハート5つ・初めての単語は意味つき。<br>${sg.best?'ベスト '+sg.best+' 点・'+(sg.plays||0)+'回プレイ':'はじめての挑戦！'}</p>
-  <button class="b1" id="sgGo">はじめる</button><div class="gap"></div><button class="b2" data-go="home">手帳へ</button></div>`;
-  $('#sgGo').onclick=start;
+  <button class="b2 sgd" id="sgDay"><span class="ko">오늘의 별똥별</span><span>今日の流れ星 ${today().slice(5).replace('-','.')}${S.sgd&&S.sgd.d===today()?' ・ '+S.sgd.rank+' '+S.sgd.best+'点':''}</span></button>
+  <p class="rk" style="margin:6px 0 14px">今日の8語はみんな同じ。結果を友達とシェアしよう。</p>
+  <button class="b1" id="sgGo">はじめる</button><div class="gap"></div><button class="b2" data-go="sky">✦ 星座図鑑 ${Object.keys((S.sky&&S.sky.done)||{}).length}/${SKY.length}</button><div class="gap"></div><button class="b2" data-go="home">手帳へ</button></div>`;
+  $('#sgGo').onclick=()=>start();$('#sgDay').onclick=()=>start('daily');
 }
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
 function build(){
@@ -1434,14 +1458,15 @@ function build(){
   <div class="tm"><i></i></div><div class="stage"><div class="col" data-k="L"><div class="hz"></div><div class="ops"></div></div><div class="col" data-k="R"><div class="hz"></div><div class="ops"></div></div></div><div class="ov"></div>`;
   const sky=r.querySelector('.sky');for(let i=0;i<46;i++){const e=el('i');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*80+'%';e.style.opacity=.3+Math.random()*.7;e.style.animationDelay=(Math.random()*3)+'s';sky.appendChild(e)}
   document.body.append(r);document.body.classList.add('sgplay');return r}
-function start(){
-  const pool=choosePool();
+function start(mode){mode=mode==='daily'?'daily':'free';
+  const pool=mode==='daily'?dailyPool():choosePool();
+  if(!pool){toast('単語を読み込み中だよ。少し待ってね');return}
   if(pool.length<4){toast('今日はもう出せる単語がないよ。また明日！');return}
   const ap=audio();ap.master.gain.value=S.snd?.75:0;ap.ac.resume();
   if(G)quit(true);
-  G={root:build(),pool,bank:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
+  G={mode,root:build(),pool,bank:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
   G.lanes.L.col=q('.col[data-k=L]');G.lanes.R.col=q('.col[data-k=R]');
-  pool.forEach(p=>{p.intro=0;p.fast=0;p.first=null;p.last=null;p.seen=0});G.bossP=pool.find(p=>p.boss)||null;G.bossDone=false;G.bossOn=false;G.bossDown=false;
+  pool.forEach(p=>{p.intro=0;p.fast=0;p.first=null;p.last=null;p.seen=0});G.bossP=mode==='daily'?null:(pool.find(p=>p.boss)||null);G.bossDone=false;G.bossOn=false;G.bossDown=false;
   q('.x').onclick=()=>quit(false);
   drawHP();layout();addEventListener('resize',layout);
   const ov=q('.ov');ov.innerHTML='<div class="cd">3</div>';let c=3;const tick=()=>osc(mf(81),A.ac.currentTime,.2,'sine',.08);tick();
@@ -1536,17 +1561,22 @@ function commit(){let xp=0,learned=0;
   if(!S.daylog)S.daylog={};S.daylog[today()]=1;
   S.sg=S.sg||{best:0,plays:0};S.sg.plays++;const best=G.pts>S.sg.best;if(best)S.sg.best=G.pts;
   if(G.bossDown){S.sg.boss=(S.sg.boss||0)+1;S.kake=(S.kake||0)+10}
+  G.newSky=skyCheck();
   if(xp)addXP(xp);else save();try{setTimeout(checkArrive,300)}catch(e){}
   return{xp,learned,best}}
 function end(){if(!G||!G.run)return;stopLoop();const res=commit();const pts=G.pts;
   const r=pts>=20000?'S':pts>=12000?'A':pts>=6000?'B':'C',rw=reward(r),msg={S:'완벽해!',A:'대단해!',B:'잘했어!',C:'또 하자!'}[r];
-  const got=G.pool.filter(p=>p.fast>=2);
+  const got=G.pool.filter(p=>p.fast>=2);let dl='';
+  if(G.mode==='daily'){const line=G.pool.map(p=>p.first==='fast'||p.last==='fast'?'✦':p.first==='slow'||p.last==='slow'||p.last==='hint'?'✧':'・').join('');
+    const first=!(S.sgd&&S.sgd.d===today());if(first){S.kake=(S.kake||0)+10}
+    if(first||pts>S.sgd.best)S.sgd={d:today(),best:pts,rank:r,mx:G.mx,line,plays:first?1:(S.sgd.plays||1)+1};else S.sgd.plays=(S.sgd.plays||1)+1;save();
+    dl=`<div class="sub" style="color:#ffe3a3">今日の流れ星${first?' ・ はじめての挑戦 かけら +10':''}</div><div style="font-size:22px;letter-spacing:.2em;color:#ffe3a3">${line}</div>`}
   const ov=q('.ov');ov.style.display='flex';
   ov.innerHTML=`<div class="pet spin">${petSVG(stageOf(PX()))}</div><div style="font-family:'Gowun Batang',serif;font-size:18px">${msg}</div><div class="rkb">${r}</div>
-  <div class="sub">${pts} 点${res.best?' ・ <b style="color:#ffe3a3">ベスト更新！</b>':''} ・ 最大コンボ ${G.mx}<br>経験値 +${res.xp}${res.learned?' ・ 新しく出会った単語 '+res.learned+'語':''}${G.bossDown?'<br><b style="color:#ff9ec4">ボス撃破！</b> 星のかけら +10':''}${rw.txt?'<br>'+rw.txt:''}</div>
+  <div class="sub">${pts} 点${res.best?' ・ <b style="color:#ffe3a3">ベスト更新！</b>':''} ・ 最大コンボ ${G.mx}<br>経験値 +${res.xp}${res.learned?' ・ 新しく出会った単語 '+res.learned+'語':''}${G.bossDown?'<br><b style="color:#ff9ec4">ボス撃破！</b> 星のかけら +10':''}${rw.txt?'<br>'+rw.txt:''}${G.newSky&&G.newSky.length?'<br><b style="color:#ffe3a3">星座 '+esc(G.newSky.join('、'))+' が完成！</b> かけら +'+20*G.newSky.length:''}</div>
   <div class="sub" style="color:#ffe3a3">一瞬でわかった単語</div><div class="wl">${got.length?got.map(p=>'<span>'+esc(p.w.k)+'</span>'+esc(short(p.w))).join('<br>'):'まだなし。もう1回！'}</div>
-  <div class="bt" role="button" id="sgAgain">もう1回</div><div class="bt2" role="button" id="sgBack">手帳へもどる</div>`;
-  ov.querySelector('#sgAgain').onclick=()=>{quit(true);start()};ov.querySelector('#sgBack').onclick=()=>{quit(true);go('home')};
+  ${dl}${G.mode==='daily'?'<div class="bt" role="button" id="sgShare">シェアする</div>':''}<div class="bt" role="button" id="sgAgain">もう1回</div><div class="bt2" role="button" id="sgBack">手帳へもどる</div>`;
+  const md=G.mode;ov.querySelector('#sgAgain').onclick=()=>{quit(true);start(md)};const sh=ov.querySelector('#sgShare');if(sh)sh.onclick=shareDaily;ov.querySelector('#sgBack').onclick=()=>{quit(true);go('home')};
   const s=A.ac.currentTime;[72,76,79,84].forEach((m,i)=>osc(mf(m),s+i*.12,.6,'sine',.08,0,true));crash(s);if(rw.give)setTimeout(rw.give,1300)}
 const SGI=[{id:'sgpin',n:'流れ星のピン',s:'head',r:'LTD',sg:1,o:[11,5],m:["5..8","55.8",".55."]},{id:'sgcape',n:'星空マント',s:'back',r:'LTD',sg:1,o:[3,11],m:["..BBBBBBBBBB..",".B6668666866B.",".B6866666686B.","B666686686666B","B686666666686B","BBBBBBBBBBBBBB"]}];
 SGI.forEach(it=>{if(!IT[it.id]){ITEMS.push(it);IT[it.id]=it}});
@@ -1556,6 +1586,42 @@ function reward(r){const t=today();S.sg.dd=S.sg.dd&&S.sg.dd.d===t?S.sg.dd:{d:t,n
   else if((r==='S'||r==='A')&&S.sg.dd.n<3){S.sg.dd.n++;txt='ランク'+r+'のごほうび（今日あと'+(3-S.sg.dd.n)+'回）';give=()=>giveItem(r==='S','ランク'+r+'のごほうび')}
   else if(r==='B'){S.kake=(S.kake||0)+5;txt='星のかけら +5'}
   save();return{txt,give}}
+
+/* ---------- 星座図鑑 ---------- */
+const SKY=[["음식", "食べもの", ["62683", "23402", "17596", "26890", "31685", "28818", "18264", "62270", "27372", "61117", "15355"]], ["동물", "動物", ["64115", "18779", "30197", "56181", "64289", "53068", "62269", "89388", "27885", "74128", "30202"]], ["하늘", "空と自然", ["36681", "20198", "85627", "20311", "64487", "72468", "62266", "58366", "26497", "20954", "62838", "32750"]], ["가족", "家族", ["74361", "71343", "67098", "26148", "20286", "32205", "68006", "31971", "70748", "27375", "74121", "20240", "30210"]], ["몸", "からだ", ["66234", "72704", "46814", "62276", "60201", "17608", "67886", "62840", "32794", "17183", "20211", "89861"]], ["요일", "曜日", ["70069", "73231", "28236", "55874", "17289", "30214", "30198"]], ["시간", "時間", ["27368", "70868", "71220", "74178", "68206", "30193", "67075", "19548", "62841", "26823"]], ["거리", "街の場所", ["73276", "71358", "31668", "62271", "71109", "36693", "17287", "17193", "70724", "31849", "40295", "26844"]], ["마음", "気持ち", ["79033", "57271", "40078", "65103", "72481", "55637", "71212", "66649", "67854", "62101"]], ["교실", "学校", ["62818", "31670", "29742", "71468", "15252", "67785", "64597", "65226", "20233", "64472"]], ["숫자", "かぞえる数", ["20283", "34869", "29602", "34873", "58111", "29614", "70778", "17284", "29609", "67805"]], ["방", "部屋の中", ["29724", "43832", "71809", "36702", "71121", "72039", "72167", "27373", "20260", "31524"]], ["색", "色", ["20231", "26849", "71305", "17234", "83994", "31663", "25389", "71070", "71306", "40101", "73274", "64358"]], ["일상", "毎日の動き", ["58272", "64682", "69511", "27500", "69514", "61190", "74104", "68752", "65172", "66591", "88353", "57309"]]];
+const wst=id=>{const c=S.cards[id];return !c?0:c.ivl>=7?2:1};
+function skyCheck(){S.sky=S.sky||{done:{}};const nw=[];SKY.forEach(([ko,ja,ids],i)=>{if(!S.sky.done[i]&&ids.every(id=>wst(id)===2)){S.sky.done[i]=today();S.kake=(S.kake||0)+20;nw.push(ko+'（'+ja+'）')}});if(nw.length)save();return nw}
+const SKYS=[["물고기자리", "うお座", [[12, 54], [28, 50], [44, 47], [60, 44], [72, 40], [82, 32], [92, 38], [86, 48], [18, 38], [24, 22], [30, 10]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 4], [0, 8], [8, 9], [9, 10]]], ["사자자리", "しし座", [[30, 46], [30, 34], [36, 24], [32, 14], [40, 8], [48, 12], [64, 36], [84, 42], [64, 22], [56, 54], [82, 56]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 8], [8, 7], [7, 6], [6, 0], [6, 9], [7, 10]]], ["전갈자리", "さそり座", [[82, 8], [88, 20], [76, 16], [66, 26], [58, 32], [52, 40], [46, 48], [38, 54], [28, 56], [18, 52], [12, 44], [18, 37]], [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11]]], ["쌍둥이자리", "ふたご座", [[30, 8], [28, 22], [24, 36], [20, 50], [14, 58], [16, 26], [52, 10], [50, 24], [48, 38], [44, 52], [40, 60], [62, 28], [60, 48]], [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [6, 7], [7, 8], [8, 9], [9, 10], [7, 11], [8, 12], [1, 7]]], ["헤라클레스자리", "ヘルクレス座", [[40, 26], [56, 24], [58, 38], [42, 40], [30, 14], [22, 6], [66, 12], [76, 6], [34, 52], [26, 60], [70, 48], [80, 58]], [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [1, 6], [6, 7], [3, 8], [8, 9], [2, 10], [10, 11]]], ["북두칠성", "北斗七星", [[10, 18], [24, 14], [36, 18], [48, 22], [52, 38], [72, 40], [74, 22]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]], ["백조자리", "はくちょう座", [[50, 6], [50, 26], [50, 42], [50, 58], [34, 22], [20, 16], [10, 12], [66, 30], [80, 34], [90, 40]], [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [5, 6], [1, 7], [7, 8], [8, 9]]], ["페가수스자리", "ペガスス座", [[30, 20], [56, 18], [58, 42], [32, 44], [70, 48], [80, 52], [90, 46], [68, 12], [80, 6], [68, 26], [80, 24], [14, 16]], [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4], [4, 5], [5, 6], [1, 7], [7, 8], [1, 9], [9, 10], [0, 11]]], ["처녀자리", "おとめ座", [[40, 56], [46, 40], [54, 30], [62, 22], [70, 12], [38, 26], [24, 20], [60, 46], [74, 52], [80, 26]], [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [3, 9]]], ["궁수자리", "いて座", [[30, 38], [44, 32], [58, 36], [60, 52], [44, 56], [30, 52], [48, 18], [14, 30], [72, 34], [74, 52]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [1, 6], [6, 2], [0, 7], [5, 7], [2, 8], [8, 9], [9, 3]]], ["오리온자리", "オリオン座", [[30, 12], [64, 14], [46, 6], [54, 32], [48, 34], [42, 36], [36, 56], [70, 54], [46, 44], [80, 22]], [[2, 0], [2, 1], [0, 5], [1, 3], [3, 4], [4, 5], [5, 6], [3, 7], [4, 8], [1, 9]]], ["황소자리", "おうし座", [[52, 46], [44, 38], [36, 30], [22, 18], [10, 8], [60, 38], [68, 30], [82, 18], [92, 10], [78, 54]], [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [0, 9]]], ["페르세우스자리", "ペルセウス座", [[20, 8], [30, 16], [40, 24], [50, 28], [60, 34], [68, 44], [74, 56], [56, 16], [64, 8], [34, 36], [28, 48], [80, 40]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 7], [7, 8], [2, 9], [9, 10], [5, 11]]], ["용자리", "りゅう座", [[82, 10], [92, 14], [88, 24], [78, 20], [70, 26], [62, 18], [50, 14], [40, 22], [34, 34], [26, 44], [16, 50], [8, 58]], [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11]]]];
+function skySVG(i,ids){const pts=SKYS[i][2],st=ids.map(wst),done=st.every(v=>v===2);let ln='',dt='';
+  for(const[x,y]of SKYS[i][3]){const a=pts[x],b=pts[y],on=st[x]&&st[y];ln+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${done?'#ffe3a3':'#c8d4ff'}" stroke-opacity="${on?(done?.9:.45):.08}" stroke-width="${done?.8:.5}"/>`}
+  pts.forEach((p,k)=>{const v=st[k];dt+=v===2?`<circle cx="${p[0]}" cy="${p[1]}" r="2.1" fill="#ffe3a3" class="tw" style="animation-delay:${k*.3}s"/><circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ffe3a3" opacity=".18"/>`:v===1?`<circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="#dfe6ff" opacity=".85"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r=".9" fill="#8d95c9" opacity=".45"/>`});
+  return `<svg viewBox="0 0 100 64" aria-hidden="true">${ln}${dt}</svg>`}
+function skyView(){header();const v=$('#v-sky');const nw=skyCheck();const dn=Object.keys(S.sky.done).length,lc=Object.keys(S.cards).length;
+  v.innerHTML=`<div class="skyt"><div class="skyn"><b>${lc}</b><span>夜空の星</span><b>${dn}<small>/${SKY.length}</small></b><span>完成した星座</span></div></div>
+  <p class="mute">単語を覚えると星が増えていくよ。テーマの単語が全部「定着」すると、本物の星座がつながって光る（星のかけら +20）。形はだいたいの形だよ。</p>
+  <div class="skyg">${SKY.map(([ko,ja,ids],i)=>{const n2=ids.filter(id=>wst(id)===2).length,n1=ids.filter(id=>wst(id)>=1).length,d=n2===ids.length;
+    return `<button class="skyc${d?' done':''}" data-sky="${i}">${skySVG(i,ids)}<span class="nm"><b class="ko">${esc(ko)}</b>${esc(ja)}</span><span class="cn"><span class="ko">${SKYS[i][0]}</span> ${SKYS[i][1]}</span><span class="pg">${d?'完成！':'定着 '+n2+'/'+ids.length+(n1>n2?' ・ 出会った '+n1:'')}</span></button>`}).join('')}</div>
+  <div class="gap"></div><button class="b2" data-go="star">별똥별 단어へ</button>`;
+  if(nw.length)setTimeout(()=>{try{slam(nw.join('<br>')+'<br>完成',`星座がつながった！ 星のかけら +${20*nw.length}`,2000)}catch(e){toast(nw.join('、')+' が完成！')}SFX.lvl();buzz([40,30,40,30,90])},300)}
+function skyDetail(i){const[ko,ja,ids]=SKY[i];const d=document.createElement('div');d.className='modal';const L=['まだ','学習中','定着'];
+  d.innerHTML=`<div class="pn mbox skym"><div class="skyc big${ids.every(id=>wst(id)===2)?' done':''}">${skySVG(i,ids)}</div><h2><span class="ko">${esc(ko)}</span> ${esc(ja)}</h2><p class="mute" style="margin:-4px 0 8px"><span class="ko">${SKYS[i][0]}</span>（${SKYS[i][1]}）</p>
+  <div class="skyl">${ids.map(id=>{const w=BYID[id],v=wst(id);return w?`<div class="r s${v}"><span class="ko">${esc(w.k)}</span><span>${v?esc(short(w)):'？？？'}</span><i>${L[v]}</i></div>`:''}).join('')}</div>
+  <div class="gap"></div><button class="b2" data-close>とじる</button></div>`;document.body.append(d)}
+window.skyView=skyView;window.skyDetail=skyDetail;
+function shareCanvas(){const d=S.sgd,c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0d1330');g.addColorStop(.55,'#1c2350');g.addColorStop(1,'#3a2f5c');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  const r=rngS(hashS('sky'+d.d));for(let i=0;i<140;i++){x.globalAlpha=.25+r()*.75;x.fillStyle='#fff';const s=r()<.15?3.5:2;x.beginPath();x.arc(r()*1080,r()*1350,s,0,7);x.fill()}x.globalAlpha=1;
+  x.textAlign='center';x.fillStyle='#fffaf0';x.font="64px 'Gowun Batang',serif";x.fillText('별똥별 단어',540,190);
+  x.fillStyle='#b9c3e6';x.font="38px 'Shippori Mincho',serif";x.fillText('今日の流れ星  '+d.d.replace(/-/g,'.'),540,262);
+  x.shadowColor='rgba(255,210,122,.7)';x.shadowBlur=60;x.fillStyle='#ffe3a3';x.font="420px 'Cormorant Garamond',Georgia,serif";x.fillText(d.rank,540,720);x.shadowBlur=0;
+  x.fillStyle='#fffaf0';x.font="72px 'Cormorant Garamond',Georgia,serif";x.fillText(d.best.toLocaleString()+' 点',540,860);
+  x.fillStyle='#b9c3e6';x.font="40px 'Shippori Mincho',serif";x.fillText('最大コンボ '+d.mx,540,930);
+  x.fillStyle='#ffe3a3';x.font="80px 'Shippori Mincho',serif";x.fillText(d.line.split('').join(' '),540,1080);
+  x.fillStyle='#8d95c9';x.font="34px 'Shippori Mincho',serif";x.fillText('말꾸 ✦ 韓国語の単語を流れ星で',540,1250);return c}
+async function shareDaily(){const d=S.sgd;if(!d)return;const txt=`별똥별 단어 今日の流れ星 ${d.d.slice(5).replace('-','/')}\n${d.rank} ${d.best}点 最大${d.mx}コンボ\n${d.line}\n#말꾸`;
+  try{await document.fonts.ready}catch(e){}const c=shareCanvas();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'malkku-'+d.d+'.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();try{await navigator.clipboard.writeText(txt);toast('画像を保存して、文章をコピーしたよ')}catch(e){toast('画像を保存したよ')}}
 function quit(silent){if(!G)return;const played=G.run&&G.pool.some(p=>p.seen);stopLoop();if(played)commit();G.root.remove();document.body.classList.remove('sgplay');G=null;if(!silent)starView()}
 if(location.hash==='#sgtest')window.__sg=()=>G&&{L:G.lanes.L.notes[0]&&[short(G.lanes.L.notes[0].p.w),!!G.lanes.L.notes[0].boss],R:G.lanes.R.notes[0]&&[short(G.lanes.R.notes[0].p.w),!!G.lanes.R.notes[0].boss],pts:G.pts,boss:G.bossDown,bp:!!G.bossP};
 window.starView=starView;
@@ -1642,7 +1708,12 @@ body[data-v="home"] header{display:none}
 .row3 b{display:block;font-size:32px;line-height:1.05;color:var(--pi)}
 .row3 div:first-child b{color:var(--ort)}
 .row3 span{font-size:13px;color:var(--pm)}
-.two{display:flex;gap:8px}.two>*{flex:1}.sgb{width:100%;margin-top:8px}
+.two{display:flex;gap:8px}.two>*{flex:1}.tk-main .two .b2{white-space:nowrap;letter-spacing:.02em;font-size:14px;padding:0 6px}
+.ticket .b2.sgb{position:relative;overflow:hidden;width:100%;min-height:48px;border:none;background:linear-gradient(100deg,#1c2350,#3a2f5c);color:#ffe3a3;gap:10px;font-size:14px;letter-spacing:.04em;white-space:nowrap}
+.ticket .b2.sgb .ko{font-family:'Gowun Batang',serif;font-size:17px;color:#fffaf0;letter-spacing:0}
+.ticket .b2.sgb::before,.ticket .b2.sgb::after{content:"✦";position:absolute;color:#fff;font-size:9px;opacity:.7;animation:sgbtw 2.4s ease-in-out infinite}
+.ticket .b2.sgb::before{left:14px;top:8px}.ticket .b2.sgb::after{right:18px;bottom:8px;font-size:11px;animation-delay:1.2s}
+@keyframes sgbtw{50%{opacity:.15}}
 .sec{display:flex;flex-direction:column;gap:8px}
 .lab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .lab .en{font-size:13px;letter-spacing:.18em;color:var(--lbl)}
