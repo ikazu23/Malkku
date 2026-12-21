@@ -1336,7 +1336,14 @@ const CSS=`
 .sgx .bt2{color:#b9c3e6;font-size:15px;padding:8px 16px;cursor:pointer}
 .sgx .cd{font-family:'Cormorant Garamond',Georgia,serif;font-size:110px;color:#ffe3a3;text-shadow:0 0 30px rgba(255,210,122,.6)}
 body.sgplay nav{display:none}
-.sgx .vsb{position:relative;z-index:8;display:flex;align-items:center;gap:8px;margin:2px 6px 0;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.07);font-size:13px;color:#c9d2e3}
+#v-star .sgv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#v-star .sgv button{border:1.5px solid #8d95a3;border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;gap:2px;color:#4d5360;background:transparent}
+#v-star .sgv button b{font-weight:400;font-size:15px}#v-star .sgv button small{font-size:11px;color:var(--mute)}
+#v-star .sgv button.on{border-color:var(--or);background:rgba(217,138,78,.1);color:var(--ort,#b5602a)}
+.sgx .nt.jp .k{font-family:'Shippori Mincho',serif;font-size:36px}.sgx .nt.jp .m{font-family:'Gowun Batang',serif;font-size:20px}
+.sgx .nt.ear .k{font-size:46px;pointer-events:auto}.sgx .nt.ear{pointer-events:auto;cursor:pointer}
+.sgx .op.kop{font-family:'Gowun Batang',serif;font-size:24px}.sgx .op.kop.sm{font-size:19px}
+.sgx .vsb[hidden]{display:none}.sgx .vsb{position:relative;z-index:8;display:flex;align-items:center;gap:8px;margin:2px 6px 0;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.07);font-size:13px;color:#c9d2e3}
 .sgx .vsb .vpet{width:26px;height:26px}.sgx .vsb .vpet svg{width:100%;height:100%}.sgx .vsb .vn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgx .vsb .vc{color:#ffe3a3;font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.1em}.sgx .vsb .vp{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:500;color:#fffaf0}
 .sgx .vsb.hot{animation:sgvh .6s}@keyframes sgvh{30%{background:rgba(255,227,163,.35)}}
@@ -1404,7 +1411,8 @@ function distractorBank(pool){
   for(const l of lvs){const arr=W.filter(w=>w.lv===l&&!w.g&&w.j);bank[l]=shuf(arr).slice(0,500)}
   return bank;
 }
-function options(p){
+const ansOf=p=>G&&G.var==='rev'?p.w.k:short(p.w);
+function options(p){if(G.var==='rev')return optionsKo(p);
   const ans=short(p.w),opts=[ans];
   const others=shuf(G.pool.filter(o=>o!==p).map(o=>short(o.w)));
   if(others.length&&Math.random()<.7&&!opts.includes(others[0]))opts.push(others[0]);
@@ -1414,6 +1422,11 @@ function options(p){
   return shuf(opts);
 }
 
+function optionsKo(p){const ans=p.w.k,opts=[ans],bank=G.bank[p.w.lv]||[];
+  const others=shuf(G.pool.filter(o=>o!==p&&o.w.k!==ans).map(o=>o.w.k));if(others.length&&Math.random()<.7)opts.push(others[0]);
+  for(const w of bank){if(opts.length>=4)break;if(w.p!==p.w.p||opts.includes(w.k)||short(w)===short(p.w)||w.k.length>6)continue;opts.push(w.k)}
+  for(const w of bank){if(opts.length>=4)break;if(!opts.includes(w.k)&&short(w)!==short(p.w))opts.push(w.k)}
+  return shuf(opts)}
 /* ---------- 音（AudioContextの時計で先読み） ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
 let A=null;
@@ -1452,8 +1465,9 @@ function starView(){
   <p class="rk">流れ星の単語を、ビートに合わせて当てよう。<br>60秒・ハート5つ・初めての単語は意味つき。<br>${sg.best?'ベスト '+sg.best+' 点・'+(sg.plays||0)+'回プレイ':'はじめての挑戦！'}</p>
   <button class="b2 sgd" id="sgDay"><span class="ko">오늘의 별똥별</span><span>今日の流れ星 ${today().slice(5).replace('-','.')}${S.sgd&&S.sgd.d===today()?' ・ '+S.sgd.rank+' '+S.sgd.best+'点':''}</span></button>
   <p class="rk" style="margin:6px 0 14px">今日の8語はみんな同じ。結果を友達とシェアしよう。</p>
+  <div class="sgv">${[['normal','ふつう','韓国語→意味'],['rev','逆向き','意味→韓国語'],['ear','音だけ','聞いて当てる']].map(([k,a,b])=>`<button data-sgv="${k}" class="${((S.sg&&S.sg.var)||'normal')===k?'on':''}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
   <button class="b1" id="sgGo">はじめる</button><div class="gap"></div><button class="b2" id="sgVs">ふたりで遊ぶ</button><div class="gap"></div><button class="b2" data-go="sky">✦ 星座図鑑 ${Object.keys((S.sky&&S.sky.done)||{}).length}/${SKY.length}</button><div class="gap"></div><button class="b2" data-go="home">手帳へ</button></div>`;
-  $('#sgGo').onclick=()=>start();$('#sgDay').onclick=()=>start('daily');$('#sgVs').onclick=vsMenu;
+  $('#sgGo').onclick=()=>start();v.querySelectorAll('[data-sgv]').forEach(x=>x.onclick=()=>{S.sg=S.sg||{best:0,plays:0};S.sg.var=x.dataset.sgv;save();SFX.tap();v.querySelectorAll('[data-sgv]').forEach(y=>y.classList.toggle('on',y===x))});$('#sgDay').onclick=()=>start('daily');$('#sgVs').onclick=vsMenu;
 }
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
 function build(){
@@ -1469,7 +1483,7 @@ function start(mode,pool0,seed){mode=mode==='daily'||mode==='vs'?mode:'free';
   if(pool.length<4){toast('今日はもう出せる単語がないよ。また明日！');return}
   const ap=audio();ap.master.gain.value=S.snd?.75:0;ap.ac.resume();
   if(G)quit(true);
-  G={mode,vs:mode==='vs',rng:mode==='vs'?rngS(seed):Math.random,root:build(),pool,bank:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
+  G={mode,var:mode==='free'?((S.sg&&S.sg.var)||'normal'):'normal',vs:mode==='vs',rng:mode==='vs'?rngS(seed):Math.random,root:build(),pool,bank:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
   G.lanes.L.col=q('.col[data-k=L]');G.lanes.R.col=q('.col[data-k=R]');
   pool.forEach(p=>{p.intro=0;p.fast=0;p.first=null;p.last=null;p.seen=0});G.bossP=mode!=='free'?null:(pool.find(p=>p.boss)||null);G.bossDone=false;G.bossOn=false;G.bossDown=false;
   q('.x').onclick=()=>quit(false);
@@ -1494,7 +1508,8 @@ function frame(){if(!G||!G.run)return;const now=T();
   const left=Math.max(0,ROUND-now);q('.tm i').style.transform=`scaleX(${left/ROUND})`;if(left<=0)return end();
   G.raf=requestAnimationFrame(frame)}
 function spawnBoss(k,hitAt,p){const ln=G.lanes[k];G.bossOn=true;
-  const d=el('div','nt boss','<span class="bl">BOSS</span><div class="k">'+esc(p.w.k)+'<b aria-hidden="true">'+esc(p.w.k)+'</b></div><div class="bp"><i></i><i></i><i></i></div>');
+  const bm=G.var==='rev'?short(p.w):G.var==='ear'?'♪':p.w.k;
+  const d=el('div','nt boss'+(G.var==='rev'?' jp':''),'<span class="bl">BOSS</span><div class="k">'+esc(bm)+'<b aria-hidden="true">'+esc(bm)+'</b></div><div class="bp"><i></i><i></i><i></i></div>');if(G.var==='ear')d.onpointerdown=()=>{try{speak(p.w.k)}catch(e){}};
   d.style.transform='translate3d(-50%,-240px,0)';ln.col.insertBefore(d,ln.col.firstChild);ln.notes.push({p,el:d,hitAt,boss:true,bhp:3,y:-240});if(ln.notes.length===1)setOps(k);
   const w=el('div','bw','BOSS<br><span style="font-size:15px;letter-spacing:.3em;color:#fff">苦手な単語があらわれた</span>');G.root.appendChild(w);setTimeout(()=>w.remove(),1400);
   const s=A.ac.currentTime;saw3(mf(40),s,1.4,.16,600);noise(s,1,.25,'lowpass',900);buzz([40,60,40]);bubble('조심해!')}
@@ -1502,16 +1517,18 @@ function spawn(k,hitAt){
   if(!G.bossDone&&!G.bossOn&&G.bossP&&hitAt>24&&!G.lanes.L.notes.some(n=>n.p===G.bossP)&&!G.lanes.R.notes.some(n=>n.p===G.bossP))return spawnBoss(k,hitAt+TRAVEL*.3,G.bossP);const ln=G.lanes[k],other=G.lanes[k==='L'?'R':'L'].notes.map(n=>n.p),last=ln.notes.length?ln.notes[ln.notes.length-1].p:null;let p,tries=0;
   do{p=G.pool[G.rng()*G.pool.length|0]}while((p===last||other.includes(p))&&++tries<20);
   const gr=G.rng();const fresh=p.intro===0;if(fresh)p.intro=1;const gold=!fresh&&gr<.12;
-  const d=el('div','nt'+(gold?' gold':''),(fresh?'<span class="nw">NEW</span>':'')+'<div class="k">'+esc(p.w.k)+'<b aria-hidden="true">'+esc(p.w.k)+'</b></div>'+(fresh?'<div class="m">'+esc(short(p.w))+'</div>':''));
+  const V=G.var,main=V==='rev'?short(p.w):V==='ear'&&!fresh?'♪':p.w.k,sub=V==='rev'?p.w.k:short(p.w);
+  const d=el('div','nt'+(gold?' gold':'')+(V==='rev'?' jp':'')+(V==='ear'&&!fresh?' ear':''),(fresh?'<span class="nw">NEW</span>':'')+'<div class="k">'+esc(main)+'<b aria-hidden="true">'+esc(main)+'</b></div>'+(fresh?'<div class="m">'+esc(sub)+'</div>':''));
+  if(V==='ear')d.onpointerdown=()=>{try{speak(p.w.k)}catch(e){}};
   d.style.transform='translate3d(-50%,-200px,0)';ln.col.insertBefore(d,ln.col.firstChild);ln.notes.push({p,el:d,hitAt,gold,fresh,y:-200});if(ln.notes.length===1)setOps(k)}
-function setOps(k){const ln=G.lanes[k],o=ln.col.querySelector('.ops');o.innerHTML='';const n=ln.notes[0];if(!n)return;const ans=short(n.p.w);
-  for(const x of options(n.p)){const b=el('div','op'+(n.fresh&&x===ans?' hint':'')+(x.length>6?' sm':''));b.setAttribute('role','button');b.textContent=x;b.onpointerdown=e=>{e.preventDefault();pick(k,x,b)};o.appendChild(b)}
-  try{speak(n.p.w.k)}catch(e){}}
+function setOps(k){const ln=G.lanes[k],o=ln.col.querySelector('.ops');o.innerHTML='';const n=ln.notes[0];if(!n)return;const ans=ansOf(n.p);
+  for(const x of options(n.p)){const b=el('div','op'+(n.fresh&&x===ans?' hint':'')+(x.length>6?' sm':'')+(G.var==='rev'?' kop':''));b.setAttribute('role','button');b.textContent=x;b.onpointerdown=e=>{e.preventDefault();pick(k,x,b)};o.appendChild(b)}
+  if(G.var!=='rev'||n.fresh)try{speak(n.p.w.k)}catch(e){}}
 const judge=dt=>{const a=Math.abs(dt);return a<.13?'PERFECT':a<.3?'GREAT':'GOOD'};
 function rec(p,res,fresh){p.seen++;if(!fresh&&p.first===null)p.first=res;p.last=fresh&&res!=='miss'?'hint':res}
 function pick(k,x,b){if(!G||!G.run)return;const ln=G.lanes[k],n=ln.notes[0];if(!n)return;
-  if(n.boss&&x===short(n.p.w)){bossHit(k,n,b);return}
-  ln.notes.shift();if(n.boss){G.bossOn=false;G.bossDone=true}const now=T(),col=ln.col,y=n.y,p=n.p,ans=short(p.w);
+  if(n.boss&&x===ansOf(n.p)){bossHit(k,n,b);return}
+  ln.notes.shift();if(n.boss){G.bossOn=false;G.bossDone=true}const now=T(),col=ln.col,y=n.y,p=n.p,ans=ansOf(p);if(G.var==='rev')try{speak(p.w.k)}catch(e){}
   if(x===ans){const qq=judge(now-n.hitAt);G.combo++;G.mx=Math.max(G.mx,G.combo);const mul=Math.min(1+Math.floor(G.combo/5),5)*(n.gold?3:1),add={PERFECT:300,GREAT:200,GOOD:100}[qq]*mul;G.pts+=add;
     rec(p,qq==='GOOD'?'slow':'fast',n.fresh);if(!n.fresh&&qq!=='GOOD')p.fast++;
     burst(col,ln.W/2,y,n.gold);n.el.remove();b.classList.add('ok');const pl=el('div','pl');col.appendChild(pl);setTimeout(()=>pl.remove(),450);
@@ -1531,7 +1548,7 @@ function bossHit(k,n,b){const ln=G.lanes[k],col=ln.col,now=T();n.bhp--;if(n.bhp=
   rollPts();upd();setTimeout(()=>{if(G&&G.run)setOps(k)},140)}
 function miss(k,p,n){const col=G.lanes[k].col;rec(p,'miss',n?n.fresh:false);p.intro=0;G.combo=0;pair(col,p,false,G.lanes[k].J-150);badS();
   G.root.classList.remove('shake');void G.root.offsetWidth;G.root.classList.add('shake');G.hp--;breakHeart();drawHP();petAnim('sad');if(G.hp>0&&Math.random()<.5)bubble(['괜찮아!','다시!','힘내!'][Math.random()*3|0]);
-  [...col.querySelectorAll('.op')].forEach(c=>{if(c.textContent===short(p.w))c.classList.add('ok')});
+  [...col.querySelectorAll('.op')].forEach(c=>{if(c.textContent===ansOf(p))c.classList.add('ok')});
   try{speak(p.w.k)}catch(e){}upd()}
 function upd(){if(!G)return;if(G.vs)vsSend();q('.cb b').textContent=G.combo;const fv=G.combo>=10;G.root.classList.toggle('fever',fv);
   if(fv&&!G.fever){const s=A.ac.currentTime;noise(s,1.2,.3,'highpass',2500,1,9000);saw3(mf(45),s,1.2,.14,500);hey(s+.05)}G.fever=fv;if(G.hp<=0&&G.run)end()}
@@ -1578,7 +1595,7 @@ function end(){if(!G||!G.run)return;stopLoop();const res=commit();const pts=G.pt
     if(first||pts>S.sgd.best)S.sgd={d:today(),best:pts,rank:r,mx:G.mx,line,plays:first?1:(S.sgd.plays||1)+1};else S.sgd.plays=(S.sgd.plays||1)+1;save();
     dl=`<div class="sub" style="color:#ffe3a3">今日の流れ星${first?' ・ はじめての挑戦 かけら +10':''}</div><div style="font-size:22px;letter-spacing:.2em;color:#ffe3a3">${line}</div>`}
   const ov=q('.ov');ov.style.display='flex';
-  ov.innerHTML=`<div class="pet spin">${petSVG(stageOf(PX()))}</div><div style="font-family:'Gowun Batang',serif;font-size:18px">${msg}</div><div class="rkb">${r}</div>
+  ov.innerHTML=`<div class="pet spin">${petSVG(stageOf(PX()))}</div><div style="font-family:'Gowun Batang',serif;font-size:18px">${msg}</div><div class="rkb">${r}</div>${G.var!=='normal'?'<div class="sub">'+(G.var==='rev'?'逆向きモード':'音だけモード')+'</div>':''}
   <div class="sub">${pts} 点${res.best?' ・ <b style="color:#ffe3a3">ベスト更新！</b>':''} ・ 最大コンボ ${G.mx}<br>経験値 +${res.xp}${res.learned?' ・ 新しく出会った単語 '+res.learned+'語':''}${G.bossDown?'<br><b style="color:#ff9ec4">ボス撃破！</b> 星のかけら +10':''}${rw.txt?'<br>'+rw.txt:''}${G.newSky&&G.newSky.length?'<br><b style="color:#ffe3a3">星座 '+esc(G.newSky.join('、'))+' が完成！</b> かけら +'+20*G.newSky.length:''}</div>
   <div class="sub" style="color:#ffe3a3">一瞬でわかった単語</div><div class="wl">${got.length?got.map(p=>'<span>'+esc(p.w.k)+'</span>'+esc(short(p.w))).join('<br>'):'まだなし。もう1回！'}</div>
   ${dl}${G.mode==='daily'?'<div class="bt" role="button" id="sgShare">シェアする</div>':''}<div class="bt" role="button" id="sgAgain">もう1回</div><div class="bt2" role="button" id="sgBack">手帳へもどる</div>`;
@@ -1666,7 +1683,7 @@ function vsMenu(){const v=$('#v-star');if(!v.classList.contains('on'))return;hea
   <div class="gap"></div><button class="b2" id="vsBack">もどる</button></div>`;
   const h=$('#vsHost');if(h)h.onclick=vsHost;const j=$('#vsJoin');if(j)j.onclick=()=>vsJoin($('#vsCode').value.trim());$('#vsBack').onclick=()=>{vsReset();starView()}}
 function quit(silent){if(!G)return;if(G.vs){setTimeout(vsReset,500)}const played=G.run&&G.pool.some(p=>p.seen);stopLoop();if(played)commit();G.root.remove();document.body.classList.remove('sgplay');G=null;if(!silent)starView()}
-if(location.hash==='#sgtest')window.__sg=()=>G&&{L:G.lanes.L.notes[0]&&[short(G.lanes.L.notes[0].p.w),!!G.lanes.L.notes[0].boss],R:G.lanes.R.notes[0]&&[short(G.lanes.R.notes[0].p.w),!!G.lanes.R.notes[0].boss],pts:G.pts,boss:G.bossDown,bp:!!G.bossP};
+if(location.hash==='#sgtest')window.__sg=()=>G&&{L:G.lanes.L.notes[0]&&[ansOf(G.lanes.L.notes[0].p),!!G.lanes.L.notes[0].boss],R:G.lanes.R.notes[0]&&[ansOf(G.lanes.R.notes[0].p),!!G.lanes.R.notes[0].boss],pts:G.pts,boss:G.bossDown,bp:!!G.bossP};
 window.starView=starView;
 })();
 
