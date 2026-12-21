@@ -1311,10 +1311,10 @@ const CSS=`
 .sgx .nt .m{font-size:17px;color:#ffe3a3;margin-top:4px}.sgx .nt .nw{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:11px;letter-spacing:.3em;color:#ffe3a3;margin-bottom:2px}
 .sgx .nt.gold .k{color:#ffd27a;text-shadow:0 0 10px rgba(255,210,122,.95),0 0 26px rgba(255,180,80,.6)}.sgx .nt.gold .k b{animation-duration:.9s}
 .sgx .nt.low{opacity:.12}
-.sgx .ops{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:4px 6px}
-.sgx .op{height:50px;display:flex;align-items:center;justify-content:center;font-size:21px;color:rgba(255,250,240,.92);border-radius:25px;cursor:pointer;transition:color .12s;text-align:center;line-height:1.15;padding:0 6px}
+.sgx .ops{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.sgx .op{height:62px;display:flex;align-items:center;justify-content:center;font-size:21px;color:rgba(255,250,240,.92);border-radius:25px;cursor:pointer;transition:color .12s;text-align:center;line-height:1.15;padding:0 6px}
 .sgx .op.ok{background:rgba(255,227,163,.95);color:#1c2350;box-shadow:0 0 22px rgba(255,227,163,.75)}.sgx .op.bad{color:#ffb3c4;opacity:.55}.sgx .op.hint{color:#ffe3a3}
-.sgx .op.sm{font-size:16px}
+.sgx .op.sm{font-size:17px;white-space:nowrap;letter-spacing:0}.sgx .op.xs{font-size:14px;white-space:nowrap;letter-spacing:0}
 .sgx .jd{position:absolute;left:0;right:0;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;letter-spacing:.2em;z-index:6;pointer-events:none;color:#ffe3a3;text-shadow:0 0 14px rgba(255,210,122,.8);animation:sgjd .6s forwards}
 @keyframes sgjd{0%{opacity:0;transform:scale(1.8)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-24px)}}
 .sgx .pr{position:absolute;left:0;right:0;text-align:center;z-index:6;pointer-events:none;animation:sgpr 1s forwards}
@@ -1357,6 +1357,14 @@ body.sgplay nav{display:none}
 #v-star .sgn .sgn-go:active,#v-star .sgn .sgn-day:active,#v-star .sgn .sgn-r2 button:active{transform:scale(.97)}
 #v-star .sgn .sgn-r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
 #v-star .sgn .sgn-r2 button{height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);font-size:14px;color:#eef1ff;white-space:nowrap}
+#v-star .sgn .sgn-vs{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 12px}#v-star .sgn .sgn-vs .sgn-pv{width:84px;height:84px;margin:0;display:flex;align-items:center;justify-content:center}#v-star .sgn .sgn-vs b{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:#ffe3a3;letter-spacing:.1em}
+#v-star .sgn .sgn-q{font-family:'Cormorant Garamond',serif;font-size:48px;color:#8d97c2}
+#v-star .sgn .sgn-msg{font-size:15px;color:#ffe3a3;line-height:1.8;margin:6px 0 14px}
+#v-star .sgn .sgn-code{font-family:'Cormorant Garamond',serif;font-size:60px;letter-spacing:.25em;color:#fff;text-shadow:0 0 16px rgba(255,227,163,.6);margin:0 0 4px;padding-left:.25em}
+#v-star .sgn .sgn-join{display:grid;grid-template-columns:1fr 88px;gap:8px;margin:0 0 8px}
+#v-star .sgn .sgn-join input{height:50px;box-sizing:border-box;width:100%;min-width:0;border-radius:25px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:18px var(--jp);letter-spacing:.2em;text-align:center;outline:none;padding:0 12px}
+#v-star .sgn .sgn-join input::placeholder{color:#8d97c2;letter-spacing:.05em;font-size:14px}#v-star .sgn .sgn-join input:focus{border-color:rgba(255,227,163,.7)}
+#v-star .sgn .sgn-join button{height:50px;border-radius:25px;border:none;background:linear-gradient(100deg,#ffe3a3,#ffc1d6);color:#2a1f3d;font-size:15px;letter-spacing:.15em}
 #v-star .sgn .sgn-lk{border:none;background:none;font-size:12.5px;color:#8d97c2;padding:8px 12px}
 #v-star .sgl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sgx.timed .hp,.sgx.inf .hp{display:none}.sgx.inf .tm{visibility:hidden}
@@ -1405,7 +1413,7 @@ body.sgplay .modal{z-index:80}
 const st=document.createElement('style');st.id='stargame';st.textContent=CSS;document.head.append(st);
 if(typeof VT==='object'){VT.star=['STAR','별똥별 단어'];VT.sky=['CONSTELLATIONS','星座図鑑']}
 
-const TRAVEL=4.2,OPH=216,ROUND=60,MAXP=70;
+const TRAVEL=4.2,OPH=264,ROUND=60,MAXP=70;
 const short=w=>{const j=bare(w.j||'').split(/[・、,，;；]/)[0].trim();return j||w.j||''};
 let G=null;
 const q=s=>G&&G.root.querySelector(s);
@@ -1568,7 +1576,7 @@ function spawn(k,hitAt){
   if(V==='ear')d.onpointerdown=()=>{try{speak(p.w.k)}catch(e){}};
   d.style.transform='translate3d(-50%,-200px,0)';ln.col.insertBefore(d,ln.col.firstChild);ln.notes.push({p,el:d,hitAt,gold,fresh,y:-200});if(ln.notes.length===1)setOps(k)}
 function setOps(k){const ln=G.lanes[k],o=ln.col.querySelector('.ops');o.innerHTML='';const n=ln.notes[0];if(!n)return;const ans=ansOf(n.p);
-  for(const x of options(n.p)){const b=el('div','op'+(n.fresh&&x===ans?' hint':'')+(x.length>6?' sm':'')+(G.var==='rev'?' kop':''));b.setAttribute('role','button');b.textContent=x;b.onpointerdown=e=>{e.preventDefault();pick(k,x,b)};o.appendChild(b)}
+  for(const x of options(n.p)){const b=el('div','op'+(n.fresh&&x===ans?' hint':'')+(x.length>8?' xs':x.length>6?' sm':'')+(G.var==='rev'?' kop':''));b.setAttribute('role','button');b.textContent=x;b.onpointerdown=e=>{e.preventDefault();pick(k,x,b)};o.appendChild(b)}
   if(G.var!=='rev'||n.fresh)try{speak(n.p.w.k)}catch(e){}}
 const judge=dt=>{const a=Math.abs(dt);return a<.13?'PERFECT':a<.3?'GREAT':'GOOD'};
 function rec(p,res,fresh){p.seen++;if(res==='miss')p.ms=(p.ms||0)+1;if(!fresh&&p.first===null)p.first=res;p.last=fresh&&res!=='miss'?'hint':res}
@@ -1726,12 +1734,18 @@ async function vsStart(m){if(!LOADED[m.lv]){toast('単語を読み込み中…')
   const pool=m.ids.map(id=>BYID[id]).filter(Boolean).map(w=>{const c=S.cards[w.id];return{w,kind:c?(c.due<=now?'due':'warm'):'new'}});
   if(pool.length<4){toast('単語がそろわなかった…');return}start('vs',pool,m.seed>>>0)}
 function vsMenu(){const v=$('#v-star');if(!v.classList.contains('on'))return;header();
-  if(typeof Peer==='undefined'){v.innerHTML='<div class="pn sgm"><h2>ふたりで遊ぶ</h2><p class="rk">この環境では通信が使えないよ。アプリ版（ホーム画面に追加したほう）で遊んでね。</p><button class="b2" id="vsBack">もどる</button></div>';$('#vsBack').onclick=starView;return}
+  const wrap=h=>`<div class="sgn"><i class="sgn-dots"></i><i class="sgn-dots sgn-d2"></i>${h}<button class="sgn-lk" id="vsBack">もどる</button></div>`;
+  if(typeof Peer==='undefined'){v.innerHTML=wrap('<h2>ふたりで遊ぶ</h2><p class="sgn-lead">この環境では通信が使えないよ。アプリ版（ホーム画面に追加したほう）で遊んでね。</p>');$('#vsBack').onclick=starView;return}
   const op=SP&&SP.op;
-  v.innerHTML=`<div class="pn sgm"><h2>ふたりで遊ぶ</h2><div class="pv-pets" style="display:flex;align-items:center;justify-content:center;gap:14px"><div class="pv" style="width:84px;height:84px">${petSVG(Math.max(1,stageOf(PX())))}</div><b>VS</b><div class="pv" style="width:84px;height:84px">${op?petSVG(op.st,false,op.eq,op.sp):'<span class="q" style="font-size:40px">?</span>'}</div></div>
-  ${op?`<p class="rk">${esc(op.name)} とつながった！ もうすぐスタート</p>`:SP&&SP.host?`<p class="rk">部屋の番号</p><div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:64px;letter-spacing:.2em">${SP.code}</div><p class="rk">相手にこの番号を入れてもらってね</p>`:SP?'<p class="rk">つないでるよ…</p>':`<p class="rk">同じ単語が同時に落ちてくるよ。点数が多いほうの勝ち。</p>
-  <button class="b1" id="vsHost">部屋をつくる</button><div class="gap"></div><div class="typ"><input id="vsCode" inputmode="numeric" maxlength="4" placeholder="4けたの番号" style="font:28px var(--jp)"><button class="b1" id="vsJoin">入る</button></div>`}
-  <div class="gap"></div><button class="b2" id="vsBack">もどる</button></div>`;
+  const body=op?`<p class="sgn-msg">${esc(op.name)} とつながった！<br>もうすぐスタート</p>`
+    :SP&&SP.host?`<div class="sgn-lb" style="text-align:center">部屋の番号</div><div class="sgn-code">${SP.code}</div><p class="sgn-lead">相手にこの番号を入れてもらってね</p>`
+    :SP?'<p class="sgn-msg">つないでるよ…</p>'
+    :`<p class="sgn-lead">同じ単語が同時に落ちてくるよ。<br>点数が多いほうの勝ち！</p>
+    <button class="sgn-go" id="vsHost">部屋をつくる</button>
+    <div class="sgn-lb">番号をもらった人</div>
+    <div class="sgn-join"><input id="vsCode" inputmode="numeric" maxlength="4" placeholder="4けたの番号" autocomplete="off"><button id="vsJoin">入る</button></div>`;
+  v.innerHTML=wrap(`<h2>ふたりで遊ぶ</h2>
+  <div class="sgn-vs"><div class="sgn-pv">${petSVG(Math.max(1,stageOf(PX())))}</div><b>VS</b><div class="sgn-pv">${op?petSVG(op.st,false,op.eq,op.sp):'<span class="sgn-q">?</span>'}</div></div>${body}`);
   const h=$('#vsHost');if(h)h.onclick=vsHost;const j=$('#vsJoin');if(j)j.onclick=()=>vsJoin($('#vsCode').value.trim());$('#vsBack').onclick=()=>{vsReset();starView()}}
 function quit(silent){if(!G)return;if(G.vs){setTimeout(vsReset,500)}const played=G.run&&G.pool.some(p=>p.seen);stopLoop();if(played)commit();G.root.remove();document.body.classList.remove('sgplay');G=null;if(!silent)starView()}
 if(location.hash==='#sgtest')window.__sg=()=>G&&{L:G.lanes.L.notes[0]&&[ansOf(G.lanes.L.notes[0].p),!!G.lanes.L.notes[0].boss],R:G.lanes.R.notes[0]&&[ansOf(G.lanes.R.notes[0].p),!!G.lanes.R.notes[0].boss],pts:G.pts,boss:G.bossDown,bp:!!G.bossP};
