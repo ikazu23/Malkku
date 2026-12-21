@@ -1336,6 +1336,10 @@ const CSS=`
 .sgx .bt2{color:#b9c3e6;font-size:15px;padding:8px 16px;cursor:pointer}
 .sgx .cd{font-family:'Cormorant Garamond',Georgia,serif;font-size:110px;color:#ffe3a3;text-shadow:0 0 30px rgba(255,210,122,.6)}
 body.sgplay nav{display:none}
+.sgx .vsb{position:relative;z-index:8;display:flex;align-items:center;gap:8px;margin:2px 6px 0;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.07);font-size:13px;color:#c9d2e3}
+.sgx .vsb .vpet{width:26px;height:26px}.sgx .vsb .vpet svg{width:100%;height:100%}.sgx .vsb .vn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgx .vsb .vc{color:#ffe3a3;font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.1em}.sgx .vsb .vp{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:500;color:#fffaf0}
+.sgx .vsb.hot{animation:sgvh .6s}@keyframes sgvh{30%{background:rgba(255,227,163,.35)}}
 #v-star .sgd{position:relative;overflow:hidden;min-height:56px;border:none;background:linear-gradient(100deg,#1c2350,#3a2f5c);color:#ffe3a3;display:flex;flex-direction:column;gap:2px;font-size:13px}
 #v-star .sgd .ko{font-family:'Gowun Batang',serif;font-size:18px;color:#fffaf0}
 #v-star .sgd::before,#v-star .sgd::after{content:"✦";position:absolute;color:#fff;font-size:10px;opacity:.7;animation:sgbtw 2.4s ease-in-out infinite}#v-star .sgd::before{left:16px;top:10px}#v-star .sgd::after{right:20px;bottom:10px;font-size:12px;animation-delay:1.2s}
@@ -1448,26 +1452,28 @@ function starView(){
   <p class="rk">流れ星の単語を、ビートに合わせて当てよう。<br>60秒・ハート5つ・初めての単語は意味つき。<br>${sg.best?'ベスト '+sg.best+' 点・'+(sg.plays||0)+'回プレイ':'はじめての挑戦！'}</p>
   <button class="b2 sgd" id="sgDay"><span class="ko">오늘의 별똥별</span><span>今日の流れ星 ${today().slice(5).replace('-','.')}${S.sgd&&S.sgd.d===today()?' ・ '+S.sgd.rank+' '+S.sgd.best+'点':''}</span></button>
   <p class="rk" style="margin:6px 0 14px">今日の8語はみんな同じ。結果を友達とシェアしよう。</p>
-  <button class="b1" id="sgGo">はじめる</button><div class="gap"></div><button class="b2" data-go="sky">✦ 星座図鑑 ${Object.keys((S.sky&&S.sky.done)||{}).length}/${SKY.length}</button><div class="gap"></div><button class="b2" data-go="home">手帳へ</button></div>`;
-  $('#sgGo').onclick=()=>start();$('#sgDay').onclick=()=>start('daily');
+  <button class="b1" id="sgGo">はじめる</button><div class="gap"></div><button class="b2" id="sgVs">ふたりで遊ぶ</button><div class="gap"></div><button class="b2" data-go="sky">✦ 星座図鑑 ${Object.keys((S.sky&&S.sky.done)||{}).length}/${SKY.length}</button><div class="gap"></div><button class="b2" data-go="home">手帳へ</button></div>`;
+  $('#sgGo').onclick=()=>start();$('#sgDay').onclick=()=>start('daily');$('#sgVs').onclick=vsMenu;
 }
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
 function build(){
   const r=el('div','sgx');r.innerHTML=`<div class="sky"></div><div class="au"></div><div class="fl"></div>
   <div class="hd"><span class="cb">COMBO<b>0</b></span><div class="mid"><div class="pet">${petSVG(stageOf(PX()))}</div><div class="hp"></div></div><span class="rt"><span class="pt">0</span></span><span class="x" role="button" aria-label="やめる">✕</span></div>
+  <div class="vsb" hidden><span class="vpet"></span><span class="vn"></span><span class="vc"></span><b class="vp">0</b></div>
   <div class="tm"><i></i></div><div class="stage"><div class="col" data-k="L"><div class="hz"></div><div class="ops"></div></div><div class="col" data-k="R"><div class="hz"></div><div class="ops"></div></div></div><div class="ov"></div>`;
   const sky=r.querySelector('.sky');for(let i=0;i<46;i++){const e=el('i');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*80+'%';e.style.opacity=.3+Math.random()*.7;e.style.animationDelay=(Math.random()*3)+'s';sky.appendChild(e)}
   document.body.append(r);document.body.classList.add('sgplay');return r}
-function start(mode){mode=mode==='daily'?'daily':'free';
-  const pool=mode==='daily'?dailyPool():choosePool();
+function start(mode,pool0,seed){mode=mode==='daily'||mode==='vs'?mode:'free';
+  const pool=mode==='vs'?pool0:mode==='daily'?dailyPool():choosePool();
   if(!pool){toast('単語を読み込み中だよ。少し待ってね');return}
   if(pool.length<4){toast('今日はもう出せる単語がないよ。また明日！');return}
   const ap=audio();ap.master.gain.value=S.snd?.75:0;ap.ac.resume();
   if(G)quit(true);
-  G={mode,root:build(),pool,bank:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
+  G={mode,vs:mode==='vs',rng:mode==='vs'?rngS(seed):Math.random,root:build(),pool,bank:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
   G.lanes.L.col=q('.col[data-k=L]');G.lanes.R.col=q('.col[data-k=R]');
-  pool.forEach(p=>{p.intro=0;p.fast=0;p.first=null;p.last=null;p.seen=0});G.bossP=mode==='daily'?null:(pool.find(p=>p.boss)||null);G.bossDone=false;G.bossOn=false;G.bossDown=false;
+  pool.forEach(p=>{p.intro=0;p.fast=0;p.first=null;p.last=null;p.seen=0});G.bossP=mode!=='free'?null:(pool.find(p=>p.boss)||null);G.bossDone=false;G.bossOn=false;G.bossDown=false;
   q('.x').onclick=()=>quit(false);
+  if(G.vs&&SP&&SP.op){const v=q('.vsb');v.hidden=false;v.querySelector('.vpet').innerHTML=petSVG(SP.op.st,false,SP.op.eq,SP.op.sp);v.querySelector('.vn').textContent=SP.op.name;SP.opEnd=null;SP.opPts=0}
   drawHP();layout();addEventListener('resize',layout);
   const ov=q('.ov');ov.innerHTML='<div class="cd">3</div>';let c=3;const tick=()=>osc(mf(81),A.ac.currentTime,.2,'sine',.08);tick();
   G.cdT=setInterval(()=>{c--;if(c>0){ov.firstChild.textContent=c;tick()}else{clearInterval(G.cdT);ov.style.display='none';osc(mf(93),A.ac.currentTime,.4,'sine',.09);bubble('가자!');petAnim('jump');begin()}},60000/98);
@@ -1482,7 +1488,7 @@ function schedule(){if(!G||!G.run)return;const now=T();
 function onBeatVis(){if(!G||!G.run)return;['L','R'].forEach(k=>{const c=G.lanes[k].col;c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')});
   const h=q('.hp');h.classList.remove('beat');void h.offsetWidth;h.classList.add('beat');const p=q('.pet');if(!/jump|spin|sad/.test(p.className))petAnim('bob')}
 function frame(){if(!G||!G.run)return;const now=T();
-  while(now>=G.nextSpawn-TRAVEL){spawn(G.side,G.nextSpawn);G.side=G.side==='L'?'R':'L';G.nextSpawn+=60/G.bpm*(G.combo>=15?1.5:2)}
+  while(now>=G.nextSpawn-TRAVEL){spawn(G.side,G.nextSpawn);G.side=G.side==='L'?'R':'L';G.nextSpawn+=60/G.bpm*(!G.vs&&G.combo>=15?1.5:2)}
   for(const k of['L','R']){const ln=G.lanes[k],J=ln.J,H=ln.H;for(const n of ln.notes){const y=J-(n.hitAt-now)/(n.boss?TRAVEL*1.3:TRAVEL)*(J+140);n.y=y;n.el.style.transform=`translate3d(-50%,${y}px,0) translateY(-50%)`;const low=y>J+24;if(low!==n.low){n.low=low;n.el.classList.toggle('low',low)}}
     const f=ln.notes[0];if(f&&f.y>H+30){ln.notes.shift();f.el.remove();if(f.boss){G.bossOn=false;G.bossDone=true;bubble('도망갔다…')}miss(k,f.p,f);if(G&&G.run)setOps(k)}}
   const left=Math.max(0,ROUND-now);q('.tm i').style.transform=`scaleX(${left/ROUND})`;if(left<=0)return end();
@@ -1494,8 +1500,8 @@ function spawnBoss(k,hitAt,p){const ln=G.lanes[k];G.bossOn=true;
   const s=A.ac.currentTime;saw3(mf(40),s,1.4,.16,600);noise(s,1,.25,'lowpass',900);buzz([40,60,40]);bubble('조심해!')}
 function spawn(k,hitAt){
   if(!G.bossDone&&!G.bossOn&&G.bossP&&hitAt>24&&!G.lanes.L.notes.some(n=>n.p===G.bossP)&&!G.lanes.R.notes.some(n=>n.p===G.bossP))return spawnBoss(k,hitAt+TRAVEL*.3,G.bossP);const ln=G.lanes[k],other=G.lanes[k==='L'?'R':'L'].notes.map(n=>n.p),last=ln.notes.length?ln.notes[ln.notes.length-1].p:null;let p,tries=0;
-  do{p=G.pool[Math.random()*G.pool.length|0]}while((p===last||other.includes(p))&&++tries<20);
-  const fresh=p.intro===0;if(fresh)p.intro=1;const gold=!fresh&&Math.random()<.12;
+  do{p=G.pool[G.rng()*G.pool.length|0]}while((p===last||other.includes(p))&&++tries<20);
+  const gr=G.rng();const fresh=p.intro===0;if(fresh)p.intro=1;const gold=!fresh&&gr<.12;
   const d=el('div','nt'+(gold?' gold':''),(fresh?'<span class="nw">NEW</span>':'')+'<div class="k">'+esc(p.w.k)+'<b aria-hidden="true">'+esc(p.w.k)+'</b></div>'+(fresh?'<div class="m">'+esc(short(p.w))+'</div>':''));
   d.style.transform='translate3d(-50%,-200px,0)';ln.col.insertBefore(d,ln.col.firstChild);ln.notes.push({p,el:d,hitAt,gold,fresh,y:-200});if(ln.notes.length===1)setOps(k)}
 function setOps(k){const ln=G.lanes[k],o=ln.col.querySelector('.ops');o.innerHTML='';const n=ln.notes[0];if(!n)return;const ans=short(n.p.w);
@@ -1511,7 +1517,7 @@ function pick(k,x,b){if(!G||!G.run)return;const ln=G.lanes[k],n=ln.notes[0];if(!
     burst(col,ln.W/2,y,n.gold);n.el.remove();b.classList.add('ok');const pl=el('div','pl');col.appendChild(pl);setTimeout(()=>pl.remove(),450);
     flash();buzz(n.gold?[15,30,15]:12);
     txt(col,'jd',n.fresh?'NICE':qq,ln.J-46,600);txt(col,'sc','+'+add,y-30,800);pair(col,p,true,ln.J-150);hitS(G.combo,n.gold);
-    if(G.combo%10===0&&G.bpm<126)G.bpm+=4;bump(q('.cb b'));rollPts();petAnim('jump');if(n.gold)bubble('반짝!');milestone()}
+    if(!G.vs&&G.combo%10===0&&G.bpm<126)G.bpm+=4;bump(q('.cb b'));rollPts();petAnim('jump');if(n.gold)bubble('반짝!');milestone()}
   else{b.classList.add('bad');n.el.remove();miss(k,p,n)}
   upd();setTimeout(()=>{if(G&&G.run)setOps(k)},110)}
 function bossHit(k,n,b){const ln=G.lanes[k],col=ln.col,now=T();n.bhp--;if(n.bhp===2)rec(n.p,Math.abs(now-n.hitAt)<.3?'fast':'slow',false);
@@ -1527,7 +1533,7 @@ function miss(k,p,n){const col=G.lanes[k].col;rec(p,'miss',n?n.fresh:false);p.in
   G.root.classList.remove('shake');void G.root.offsetWidth;G.root.classList.add('shake');G.hp--;breakHeart();drawHP();petAnim('sad');if(G.hp>0&&Math.random()<.5)bubble(['괜찮아!','다시!','힘내!'][Math.random()*3|0]);
   [...col.querySelectorAll('.op')].forEach(c=>{if(c.textContent===short(p.w))c.classList.add('ok')});
   try{speak(p.w.k)}catch(e){}upd()}
-function upd(){if(!G)return;q('.cb b').textContent=G.combo;const fv=G.combo>=10;G.root.classList.toggle('fever',fv);
+function upd(){if(!G)return;if(G.vs)vsSend();q('.cb b').textContent=G.combo;const fv=G.combo>=10;G.root.classList.toggle('fever',fv);
   if(fv&&!G.fever){const s=A.ac.currentTime;noise(s,1.2,.3,'highpass',2500,1,9000);saw3(mf(45),s,1.2,.14,500);hey(s+.05)}G.fever=fv;if(G.hp<=0&&G.run)end()}
 function pair(col,p,ok,top){txt(col,'pr'+(ok?'':' ng'),'<div class="k">'+esc(p.w.k)+'</div><div class="j">'+esc(short(p.w))+'</div>',top,ok?1000:1300)}
 function txt(col,cls,html,top,ms){const d=el('div',cls,html);d.style.top=top+'px';col.appendChild(d);setTimeout(()=>d.remove(),ms)}
@@ -1576,6 +1582,7 @@ function end(){if(!G||!G.run)return;stopLoop();const res=commit();const pts=G.pt
   <div class="sub">${pts} 点${res.best?' ・ <b style="color:#ffe3a3">ベスト更新！</b>':''} ・ 最大コンボ ${G.mx}<br>経験値 +${res.xp}${res.learned?' ・ 新しく出会った単語 '+res.learned+'語':''}${G.bossDown?'<br><b style="color:#ff9ec4">ボス撃破！</b> 星のかけら +10':''}${rw.txt?'<br>'+rw.txt:''}${G.newSky&&G.newSky.length?'<br><b style="color:#ffe3a3">星座 '+esc(G.newSky.join('、'))+' が完成！</b> かけら +'+20*G.newSky.length:''}</div>
   <div class="sub" style="color:#ffe3a3">一瞬でわかった単語</div><div class="wl">${got.length?got.map(p=>'<span>'+esc(p.w.k)+'</span>'+esc(short(p.w))).join('<br>'):'まだなし。もう1回！'}</div>
   ${dl}${G.mode==='daily'?'<div class="bt" role="button" id="sgShare">シェアする</div>':''}<div class="bt" role="button" id="sgAgain">もう1回</div><div class="bt2" role="button" id="sgBack">手帳へもどる</div>`;
+  if(G.vs){ov.querySelector('#sgAgain').style.display='none';const vr=el('div','sub vsr');ov.insertBefore(vr,ov.querySelector('#sgBack'));G.vsr=vr;try{SP.conn.send({t:'end',pts,mx:G.mx})}catch(e){}vsResult()}
   const md=G.mode;ov.querySelector('#sgAgain').onclick=()=>{quit(true);start(md)};const sh=ov.querySelector('#sgShare');if(sh)sh.onclick=shareDaily;ov.querySelector('#sgBack').onclick=()=>{quit(true);go('home')};
   const s=A.ac.currentTime;[72,76,79,84].forEach((m,i)=>osc(mf(m),s+i*.12,.6,'sine',.08,0,true));crash(s);if(rw.give)setTimeout(rw.give,1300)}
 const SGI=[{id:'sgpin',n:'流れ星のピン',s:'head',r:'LTD',sg:1,o:[11,5],m:["5..8","55.8",".55."]},{id:'sgcape',n:'星空マント',s:'back',r:'LTD',sg:1,o:[3,11],m:["..BBBBBBBBBB..",".B6668666866B.",".B6866666686B.","B666686686666B","B686666666686B","BBBBBBBBBBBBBB"]}];
@@ -1622,7 +1629,43 @@ async function shareDaily(){const d=S.sgd;if(!d)return;const txt=`별똥별 단�
   try{await document.fonts.ready}catch(e){}const c=shareCanvas();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'malkku-'+d.d+'.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();try{await navigator.clipboard.writeText(txt);toast('画像を保存して、文章をコピーしたよ')}catch(e){toast('画像を保存したよ')}}
-function quit(silent){if(!G)return;const played=G.run&&G.pool.some(p=>p.seen);stopLoop();if(played)commit();G.root.remove();document.body.classList.remove('sgplay');G=null;if(!silent)starView()}
+/* ---------- ふたりで ---------- */
+let SP=null;
+function vsSend(){if(!SP||!SP.conn||!G||!G.vs)return;clearTimeout(SP.st);SP.st=setTimeout(()=>{try{SP.conn.send({t:'s',pts:G.pts,c:G.combo,hp:G.hp})}catch(e){}},120)}
+function vsResult(){if(!G||!G.vsr)return;const me=G.pts,op=SP&&SP.opEnd;
+  if(!op){G.vsr.innerHTML=SP&&SP.gone?'相手が抜けちゃった':'相手のゴールを待ってるよ…';return}
+  const win=me>op.pts,draw=me===op.pts;if(!G.vsDone){G.vsDone=1;if(win){S.kake=(S.kake||0)+10;save();msS();bubble('이겼다!');petAnim('spin')}else if(!draw)bubble('아깝다!')}
+  G.vsr.innerHTML=`<div style="font-size:26px;color:${win?'#ffe3a3':'#fffaf0'};font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.1em">${win?'YOU WIN':draw?'DRAW':'LOSE'}</div>あなた ${me} 点 ・ ${esc(SP.op.name)} ${op.pts} 点${win?'<br>星のかけら +10':''}`}
+function vsMsg(m){if(!SP)return;
+  if(m.t==='hello'){SP.op={name:String(m.name||'あいて').slice(0,10),st:Math.min(4,Math.max(1,+m.st||1)),eq:m.eq&&typeof m.eq==='object'?m.eq:{},sp:Math.min(SPECIES.length-1,Math.max(0,+m.sp||0))};SFX.great();buzz([30,30,30]);vsMenu();
+    if(SP.host)setTimeout(vsGo,1500)}
+  if(m.t==='go'&&!SP.host)vsStart(m);
+  if(m.t==='s'&&G&&G.vs){const v=q('.vsb');if(v){const p=v.querySelector('.vp');p.textContent=m.pts|0;v.querySelector('.vc').textContent=(m.c|0)>=3?(m.c|0)+' COMBO':'';if((m.c|0)>0&&(m.c|0)%10===0){v.classList.remove('hot');void v.offsetWidth;v.classList.add('hot')}}}
+  if(m.t==='end'){SP.opEnd={pts:m.pts|0,mx:m.mx|0};if(G&&G.run)bubble('相手がゴール！');vsResult()}}
+function vsWire(c){c.on('open',()=>c.send({t:'hello',name:S.name,st:Math.max(1,stageOf(PX())),eq:S.eq,sp:S.pet.sp}));c.on('data',vsMsg);
+  c.on('close',()=>{if(!SP)return;SP.gone=true;if(G&&G.vs){toast('相手が抜けちゃった');vsResult()}else{toast('相手が抜けちゃった');vsReset();if($('#v-star').classList.contains('on'))starView()}})}
+function vsReset(){try{SP&&SP.peer&&SP.peer.destroy()}catch(e){}SP=null}
+function vsHost(){vsReset();const code=String(1000+Math.random()*9000|0);SP={host:true,code};const peer=new Peer('malkku-sg-'+code,window.PVCFG||{});SP.peer=peer;
+  peer.on('error',e=>{if(e.type==='unavailable-id')return vsHost();toast('通信エラー：'+e.type)});peer.on('connection',c=>{if(SP.conn){c.close();return}SP.conn=c;vsWire(c)});vsMenu()}
+function vsJoin(code){if(!/^\d{4}$/.test(code)){toast('4けたの番号を入れてね');return}vsReset();SP={host:false,code};const peer=new Peer(window.PVCFG||{});SP.peer=peer;
+  peer.on('error',e=>{toast(e.type==='peer-unavailable'?'その番号の部屋が見つからないよ':'通信エラー：'+e.type);vsReset();vsMenu()});
+  peer.on('open',()=>{const c=peer.connect('malkku-sg-'+code,{reliable:true});SP.conn=c;vsWire(c)});vsMenu()}
+function vsGo(){if(!SP||!SP.conn)return;const L=S.course===4?1:S.course,seed=Math.random()*4294967296>>>0,r=rngS(seed);
+  const list=W.filter(w=>w.lv===L&&!w.g&&w.k&&w.j).slice(0,400);for(let i=list.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  const ids=[],ks=new Set(),ms=new Set();for(const w of list){if(ids.length>=8)break;const m=short(w);if(ks.has(w.k)||ms.has(m))continue;ks.add(w.k);ms.add(m);ids.push(w.id)}
+  const m={t:'go',lv:L,ids,seed};try{SP.conn.send(m)}catch(e){}vsStart(m)}
+async function vsStart(m){if(!LOADED[m.lv]){toast('単語を読み込み中…');await loadLv(m.lv,false)}const now=Date.now();
+  const pool=m.ids.map(id=>BYID[id]).filter(Boolean).map(w=>{const c=S.cards[w.id];return{w,kind:c?(c.due<=now?'due':'warm'):'new'}});
+  if(pool.length<4){toast('単語がそろわなかった…');return}start('vs',pool,m.seed>>>0)}
+function vsMenu(){const v=$('#v-star');if(!v.classList.contains('on'))return;header();
+  if(typeof Peer==='undefined'){v.innerHTML='<div class="pn sgm"><h2>ふたりで遊ぶ</h2><p class="rk">この環境では通信が使えないよ。アプリ版（ホーム画面に追加したほう）で遊んでね。</p><button class="b2" id="vsBack">もどる</button></div>';$('#vsBack').onclick=starView;return}
+  const op=SP&&SP.op;
+  v.innerHTML=`<div class="pn sgm"><h2>ふたりで遊ぶ</h2><div class="pv-pets" style="display:flex;align-items:center;justify-content:center;gap:14px"><div class="pv" style="width:84px;height:84px">${petSVG(Math.max(1,stageOf(PX())))}</div><b>VS</b><div class="pv" style="width:84px;height:84px">${op?petSVG(op.st,false,op.eq,op.sp):'<span class="q" style="font-size:40px">?</span>'}</div></div>
+  ${op?`<p class="rk">${esc(op.name)} とつながった！ もうすぐスタート</p>`:SP&&SP.host?`<p class="rk">部屋の番号</p><div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:64px;letter-spacing:.2em">${SP.code}</div><p class="rk">相手にこの番号を入れてもらってね</p>`:SP?'<p class="rk">つないでるよ…</p>':`<p class="rk">同じ単語が同時に落ちてくるよ。点数が多いほうの勝ち。</p>
+  <button class="b1" id="vsHost">部屋をつくる</button><div class="gap"></div><div class="typ"><input id="vsCode" inputmode="numeric" maxlength="4" placeholder="4けたの番号" style="font:28px var(--jp)"><button class="b1" id="vsJoin">入る</button></div>`}
+  <div class="gap"></div><button class="b2" id="vsBack">もどる</button></div>`;
+  const h=$('#vsHost');if(h)h.onclick=vsHost;const j=$('#vsJoin');if(j)j.onclick=()=>vsJoin($('#vsCode').value.trim());$('#vsBack').onclick=()=>{vsReset();starView()}}
+function quit(silent){if(!G)return;if(G.vs){setTimeout(vsReset,500)}const played=G.run&&G.pool.some(p=>p.seen);stopLoop();if(played)commit();G.root.remove();document.body.classList.remove('sgplay');G=null;if(!silent)starView()}
 if(location.hash==='#sgtest')window.__sg=()=>G&&{L:G.lanes.L.notes[0]&&[short(G.lanes.L.notes[0].p.w),!!G.lanes.L.notes[0].boss],R:G.lanes.R.notes[0]&&[short(G.lanes.R.notes[0].p.w),!!G.lanes.R.notes[0].boss],pts:G.pts,boss:G.bossDown,bp:!!G.bossP};
 window.starView=starView;
 })();
