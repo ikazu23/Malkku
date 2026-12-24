@@ -1549,9 +1549,10 @@ function readView(){const v=$('#v-star');if(!v.classList.contains('on'))return;h
   <div class="sgn-stgs">${HST.map(([n,ex],i)=>{const lock=i>H.un,b=H.best[i];return `<button class="sgn-stg${i===H.cur?' on':''}${lock?' lock':''}" data-hl="${i}" ${lock?'disabled':''}><span class="sgn-sn">${i+1}</span><span class="sgn-sb"><b>${n}</b><small class="ko">${ex}</small></span><span class="sgn-ss">${lock?'🔒':b?b+'点':'NEW'}</span></button>`}).join('')}</div>
   <p class="sgn-lead" style="margin:2px 0 10px">8割以上当てると、次のステージが開くよ</p>
   ${`<div class="sgn-lb">長さ</div><div class="sgn-seg" style="grid-template-columns:1fr 1fr">${[['60','60秒','スコアとランク'],['inf','むげん','やめるまで']].map(([k,a,b2])=>`<button data-sgl="${k}" class="${((S.sg&&S.sg.len)||'60')===k?'on':''}"><b>${a}</b><small>${b2}</small></button>`).join('')}</div>`}
-  <button class="sgn-go" id="hrGo">はじめる</button><button class="sgn-lk" id="hrBack">もどる</button></div>`;
+<div class="sgn-lb">スピード</div><div class="sgn-seg" style="grid-template-columns:repeat(3,1fr)">${[['slow','1つずつ','覚える用'],['two','2つまで','左右に1つずつ'],['fast','どんどん','ドパりたい日']].map(([k,a,b2])=>`<button data-sgp="${k}" class="${((S.sg&&S.sg.pace)||'slow')===k?'on':''}"><b>${a}</b><small>${b2}</small></button>`).join('')}</div><button class="sgn-go" id="hrGo">はじめる</button><button class="sgn-lk" id="hrBack">もどる</button></div>`;
   v.querySelectorAll('[data-hl]').forEach(x=>x.onclick=()=>{H.cur=+x.dataset.hl;save();SFX.tap();v.querySelectorAll('[data-hl]').forEach(y=>y.classList.toggle('on',y===x))});
   v.querySelectorAll('[data-sgl]').forEach(x=>x.onclick=()=>{S.sg=S.sg||{best:0,plays:0};S.sg.len=x.dataset.sgl;save();SFX.tap();v.querySelectorAll('[data-sgl]').forEach(y=>y.classList.toggle('on',y===x))});
+  v.querySelectorAll('[data-sgp]').forEach(x=>x.onclick=()=>{S.sg=S.sg||{best:0,plays:0};S.sg.pace=x.dataset.sgp;save();SFX.tap();v.querySelectorAll('[data-sgp]').forEach(y=>y.classList.toggle('on',y===x))});
   $('#hrGo').onclick=()=>start('read');$('#hrBack').onclick=starView}
 function readCommit(){const H=hrS();let xp=0,learned=0;
   for(const p of G.pool){if(!p.seen)continue;const id=p.w.id;if(!H.seen[id]){H.seen[id]=1;learned++}
@@ -1574,11 +1575,12 @@ function starView(){
   <button class="sgn-day" id="sgDay"><span class="ko">오늘의 별똥별</span><span class="sgn-dt">今日の流れ星 ${today().slice(5).replace('-','.')} ・ ${dd?dd.rank+'ランク '+dd.best+'点':'みんな同じ8語'}</span></button>
   <div class="sgn-lb">モード</div>${seg('sgv',sg.var||'normal',[['normal','ふつう','韓国語→意味'],['rev','逆向き','意味→韓国語'],['ear','音だけ','聞いて当てる']])}
   <div class="sgn-lb">長さ</div>${seg('sgl',sg.len||'60',[['60','60秒','スコアとランク'],['inf','むげん','やめるまで']])}
+<div class="sgn-lb">スピード</div><div class="sgn-seg" style="grid-template-columns:repeat(3,1fr)">${[['slow','1つずつ','覚える用'],['two','2つまで','左右に1つずつ'],['fast','どんどん','ドパりたい日']].map(([k,a,b2])=>`<button data-sgp="${k}" class="${((S.sg&&S.sg.pace)||'slow')===k?'on':''}"><b>${a}</b><small>${b2}</small></button>`).join('')}</div>
   <button class="sgn-go" id="sgGo">はじめる</button>
   <div class="sgn-r2"><button id="sgVs">ふたりで遊ぶ</button><button data-go="sky">✦ 星座図鑑</button></div>
   <button class="sgn-lk" data-go="home">手帳へもどる</button></div>`;
   const setk=(k,attr)=>v.querySelectorAll('[data-'+attr+']').forEach(x=>x.onclick=()=>{S.sg=S.sg||{best:0,plays:0};S.sg[k]=x.dataset[attr];save();SFX.tap();v.querySelectorAll('[data-'+attr+']').forEach(y=>y.classList.toggle('on',y===x))});
-  setk('var','sgv');setk('len','sgl');
+  setk('var','sgv');setk('len','sgl');setk('pace','sgp');
   $('#sgGo').onclick=()=>start();$('#sgDay').onclick=()=>start('daily');$('#sgRd').onclick=readView;$('#sgVs').onclick=vsMenu;
 }
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
@@ -1597,7 +1599,7 @@ function start(mode,pool0,seed){mode=mode==='daily'||mode==='vs'||mode==='read'?
   if(G)quit(true);
   G={mode,var:mode==='read'?'read':mode==='free'?((S.sg&&S.sg.var)||'normal'):'normal',ok:0,ng:0,vs:mode==='vs',rng:mode==='vs'?rngS(seed):Math.random,root:build(),pool,bank:mode==='read'?{}:distractorBank(pool),lanes:{L:{notes:[],col:null},R:{notes:[],col:null}},combo:0,mx:0,pts:0,shown:0,hp:5,pen:0,retry:[],spN:0,re:!!(pool0&&(mode==='free'||mode==='read')),bpm:98,beatN:0,side:'L',run:false,fever:false,parts:0,hist:{}};
   G.lanes.L.col=q('.col[data-k=L]');G.lanes.R.col=q('.col[data-k=R]');
-  G.endless=(mode==='free'||mode==='read')&&(S.sg&&S.sg.len)==='inf';G.nextAdd=40;G.root.classList.add(G.endless?'inf':'timed');
+  G.endless=(mode==='free'||mode==='read')&&(S.sg&&S.sg.len)==='inf';G.pace=mode==='vs'?'fast':(S.sg&&S.sg.pace||'slow');G.seq=G.pace!=='fast';G.gap=0;G.gl={L:0,R:0};G.nextAdd=40;G.root.classList.add(G.endless?'inf':'timed');
   pool.forEach(p=>{p.intro=mode==='read'&&hrS().seen[p.w.id]?1:0;p.fast=0;p.first=null;p.last=null;p.seen=0;p.ms=0});G.bossP=mode!=='free'||G.re?null:(pool.find(p=>p.boss)||null);G.bossDone=false;G.bossOn=false;G.bossDown=false;
   q('.x').onclick=()=>G.endless&&G.run?end():quit(false);
   if(G.vs&&SP&&SP.op){const v=q('.vsb');v.hidden=false;v.querySelector('.vpet').innerHTML=petSVG(SP.op.st,false,SP.op.eq,SP.op.sp);v.querySelector('.vn').textContent=SP.op.name;SP.opEnd=null;SP.opPts=0}
@@ -1615,7 +1617,12 @@ function schedule(){if(!G||!G.run)return;const now=T();
 function onBeatVis(){if(!G||!G.run)return;['L','R'].forEach(k=>{const c=G.lanes[k].col;c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')});
   const h=q('.hp');h.classList.remove('beat');void h.offsetWidth;h.classList.add('beat');const p=q('.pet');if(!/jump|spin|sad/.test(p.className))petAnim('bob')}
 function frame(){if(!G||!G.run)return;const now=T();
-  while(now>=G.nextSpawn-TRAVEL){spawn(G.side,G.nextSpawn);G.side=G.side==='L'?'R':'L';G.nextSpawn+=60/G.bpm*(!G.vs&&G.combo>=15?1.5:2)}
+  if(G.pace==='two'){const spb=60/G.bpm,nb=Math.ceil((now+.05)/spb)*spb,prog=k=>{const f=G.lanes[k].notes[0];return f?(now-(f.hitAt-(f.boss?TRAVEL*1.3:TRAVEL)))/TRAVEL:9};
+    const eL=!G.lanes.L.notes.length,eR=!G.lanes.R.notes.length;
+    if(eL&&eR){if(now>=G.gl[G.side]){spawn(G.side,nb+TRAVEL);G.side=G.side==='L'?'R':'L'}}
+    else for(const k of['L','R']){const o=k==='L'?'R':'L';if(!G.lanes[k].notes.length&&now>=G.gl[k]&&prog(o)>=.5){spawn(k,nb+TRAVEL);G.side=o}}}
+  else if(G.seq){if(!G.lanes.L.notes.length&&!G.lanes.R.notes.length&&now>=G.gap){const spb=60/G.bpm,nb=Math.ceil((now+.05)/spb)*spb;spawn(G.side,nb+TRAVEL);G.side=G.side==='L'?'R':'L'}}
+  else while(now>=G.nextSpawn-TRAVEL){spawn(G.side,G.nextSpawn);G.side=G.side==='L'?'R':'L';G.nextSpawn+=60/G.bpm*(!G.vs&&G.combo>=15?1.5:2)}
   for(const k of['L','R']){const ln=G.lanes[k],J=ln.J,H=ln.H;for(const n of ln.notes){const y=J-(n.hitAt-now)/(n.boss?TRAVEL*1.3:TRAVEL)*(J+140);n.y=y;n.el.style.transform=`translate3d(-50%,${y}px,0) translateY(-50%)`;const low=y>J+24;if(low!==n.low){n.low=low;n.el.classList.toggle('low',low)}}
     const f=ln.notes[0];if(f&&f.y>H+30){ln.notes.shift();f.el.remove();if(f.boss){G.bossOn=false;G.bossDone=true;bubble('도망갔다…')}miss(k,f.p,f);if(G&&G.run)setOps(k)}}
   if(G.endless){if(now>G.nextAdd){G.nextAdd+=40;grow()}}
@@ -1648,7 +1655,7 @@ function rec(p,res,fresh){p.seen++;if(res==='miss')p.ms=(p.ms||0)+1;if(!fresh&&p
 function pick(k,x,b){if(!G||!G.run)return;const ln=G.lanes[k],n=ln.notes[0];if(!n)return;
   if(n.boss&&x===ansOf(n.p)){bossHit(k,n,b);return}
   ln.notes.shift();if(n.boss){G.bossOn=false;G.bossDone=true}const now=T(),col=ln.col,y=n.y,p=n.p,ans=ansOf(p);if(G.var==='rev'||G.var==='read')try{speak(p.w.k)}catch(e){}
-  if(x===ans){const qq=judge(now-n.hitAt);G.ok++;G.combo++;G.mx=Math.max(G.mx,G.combo);const mul=Math.min(1+Math.floor(G.combo/5),5)*(n.gold?3:1),add={PERFECT:300,GREAT:200,GOOD:100}[qq]*mul;G.pts+=add;
+  if(x===ans){const qq=G.seq?(r=>r<1.8?'PERFECT':r<3?'GREAT':'GOOD')(now-(n.hitAt-TRAVEL)):judge(now-n.hitAt);G.gap=now+.35;G.gl[k]=now+.35;G.ok++;G.combo++;G.mx=Math.max(G.mx,G.combo);const mul=Math.min(1+Math.floor(G.combo/5),5)*(n.gold?3:1),add={PERFECT:300,GREAT:200,GOOD:100}[qq]*mul;G.pts+=add;
     rec(p,qq==='GOOD'?'slow':'fast',n.fresh);if(!n.fresh&&qq!=='GOOD')p.fast++;
     burst(col,ln.W/2,y,n.gold);n.el.remove();b.classList.add('ok');const pl=el('div','pl');col.appendChild(pl);setTimeout(()=>pl.remove(),450);
     flash();buzz(n.gold?[15,30,15]:12);
@@ -1665,7 +1672,7 @@ function bossHit(k,n,b){const ln=G.lanes[k],col=ln.col,now=T();n.bhp--;if(n.bhp=
   const d=el('div','ms','<b style="color:#ff9ec4">BOSS DOWN</b><span>苦手をやっつけた</span>');G.root.appendChild(d);setTimeout(()=>d.remove(),1300);msS();petAnim('spin');bubble('이겼다!');buzz([40,40,40,40,120]);
   const st=q('.stage');for(let i=0;i<4;i++)setTimeout(()=>{if(G)burst(st,st.clientWidth*(.2+.2*i),st.clientHeight*.35,true)},i*80);
   rollPts();upd();setTimeout(()=>{if(G&&G.run)setOps(k)},140)}
-function miss(k,p,n){const col=G.lanes[k].col;G.ng++;rec(p,'miss',n?n.fresh:false);p.intro=0;G.combo=0;pair(col,p,false,G.lanes[k].J-150);badS();
+function miss(k,p,n){const col=G.lanes[k].col;G.ng++;G.gap=T()+.9;G.gl[k]=T()+.9;rec(p,'miss',n?n.fresh:false);p.intro=0;G.combo=0;pair(col,p,false,G.lanes[k].J-150);badS();
   G.root.classList.remove('shake');void G.root.offsetWidth;G.root.classList.add('shake');if(!G.endless){G.pen+=3;const t=el('div','pen','−3秒');q('.tm').appendChild(t);setTimeout(()=>t.remove(),900)}if(!G.vs&&!G.retry.some(r=>r.p===p))G.retry.push({p,n:G.spN+2});petAnim('sad');if(Math.random()<.5)bubble(['괜찮아!','다시!','힘내!'][Math.random()*3|0]);
   [...col.querySelectorAll('.op')].forEach(c=>{if(c.textContent===ansOf(p))c.classList.add('ok')});
   try{speak(p.w.k)}catch(e){}upd()}
@@ -1707,7 +1714,7 @@ function commit(){if(G.mode==='read')return readCommit();let xp=0,learned=0;
   if(xp)addXP(xp);else save();try{setTimeout(checkArrive,300)}catch(e){}
   return{xp,learned,best}}
 function end(){if(!G||!G.run)return;stopLoop();const res=commit();const pts=G.pts;
-  const r=G.endless?'∞':pts>=20000?'S':pts>=12000?'A':pts>=6000?'B':'C',rw=G.endless?{txt:'',give:null}:reward(r),msg={S:'완벽해!',A:'대단해!',B:'잘했어!',C:'또 하자!','∞':'수고했어!'}[r];
+  const th=G.pace==='slow'?[12000,7000,3500]:G.pace==='two'?[16000,9500,4500]:[20000,12000,6000],r=G.endless?'∞':pts>=th[0]?'S':pts>=th[1]?'A':pts>=th[2]?'B':'C',rw=G.endless?{txt:'',give:null}:reward(r),msg={S:'완벽해!',A:'대단해!',B:'잘했어!',C:'또 하자!','∞':'수고했어!'}[r];
   const msd=G.pool.filter(p=>p.ms>0).sort((a,b)=>b.ms-a.ms);
   const got=G.pool.filter(p=>p.fast>=2);let dl='';
   if(G.mode==='daily'){const line=G.pool.map(p=>p.first==='fast'||p.last==='fast'?'✦':p.first==='slow'||p.last==='slow'||p.last==='hint'?'✧':'・').join('');
